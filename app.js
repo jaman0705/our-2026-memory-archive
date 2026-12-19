@@ -1,6 +1,7 @@
 
 // ==========================================
 // OUR 2026 — Memory Archive
+// Liquid Glass PIN Edition
 // ==========================================
 
 const SUPABASE_URL = 'https://lmxawonklhpirubvcero.supabase.co';
@@ -32,11 +33,11 @@ const visitorName = new URLSearchParams(location.search).get('to');
 
 if (visitorName) {
   const safeName = escapeHtml(visitorName);
-  document.querySelector('.hero-copy h1').innerHTML =
-    safeName + '<br>2026';
+  const heroTitle = document.querySelector('.hero-copy h1');
+  const heroSubtitle = document.querySelector('.hero-copy>span');
 
-  document.querySelector('.hero-copy>span').textContent =
-    safeName + '와 함께한 순간들';
+  if (heroTitle) heroTitle.innerHTML = safeName + '<br>2026';
+  if (heroSubtitle) heroSubtitle.textContent = safeName + '와 함께한 순간들';
 }
 
 // ==========================================
@@ -46,71 +47,81 @@ if (visitorName) {
 function setLockClock() {
   const d = new Date();
 
-  $('lockTime').textContent =
-    d.toLocaleTimeString('ko-KR', {
+  if ($('lockTime')) {
+    $('lockTime').textContent = d.toLocaleTimeString('ko-KR', {
       hour: '2-digit',
       minute: '2-digit',
       hour12: false
     });
+  }
 
-  $('lockDate').textContent =
-    d.toLocaleDateString('ko-KR', {
+  if ($('lockDate')) {
+    $('lockDate').textContent = d.toLocaleDateString('ko-KR', {
       month: 'long',
       day: 'numeric',
       weekday: 'long'
     });
+  }
 }
 
 setLockClock();
 
 // ==========================================
-// 공통 비밀번호 입력 화면
+// Liquid Glass 6자리 비밀번호 키패드
 // ==========================================
 
 function requestArchivePin() {
   return new Promise(resolve => {
     const dialog = document.createElement('dialog');
-
-    dialog.className = 'modal';
+    dialog.className = 'archive-pin-modal';
 
     dialog.innerHTML = `
-      <form id="archivePinForm">
+      <div class="glass-pin-content">
+        <div class="pin-top-icon">✦</div>
+
         <span class="eyebrow">PRIVATE ARCHIVE</span>
         <h2>우리의 2026</h2>
-        <p>친구들과 공유한 6자리 비밀번호를 입력해 주세요.</p>
+        <p class="pin-description">
+          친구들과 공유한 비밀번호를 입력해 주세요.
+        </p>
 
-        <label>
-          공통 비밀번호
-          <input
-            id="archivePinInput"
-            type="password"
-            inputmode="numeric"
-            maxlength="6"
-            pattern="[0-9]{6}"
-            placeholder="6자리 숫자"
-            required
-          >
-        </label>
+        <div class="pin-dots" aria-label="비밀번호 입력 상태">
+          ${Array.from({ length: 6 }, () =>
+            '<span class="pin-dot"></span>'
+          ).join('')}
+        </div>
 
-        <button class="primary-button" type="submit">
-          추억 열기
-        </button>
+        <p id="archivePinStatus" class="pin-status">
+          6자리 숫자를 입력해 주세요.
+        </p>
 
-        <p id="archivePinStatus" class="status"></p>
+        <div class="glass-keypad">
+          ${[1,2,3,4,5,6,7,8,9].map(n => `
+            <button type="button" class="glass-key" data-number="${n}">
+              ${n}
+            </button>
+          `).join('')}
 
-        <button
-          type="button"
-          id="archivePinCancel"
-          class="text-button"
-        >
+          <button type="button" class="glass-key keypad-empty" disabled></button>
+          <button type="button" class="glass-key" data-number="0">0</button>
+          <button type="button" class="glass-key keypad-delete" data-action="delete" aria-label="한 자리 지우기">⌫</button>
+        </div>
+
+        <button type="button" id="archivePinCancel" class="pin-cancel">
           돌아가기
         </button>
-      </form>
+      </div>
     `;
 
     document.body.appendChild(dialog);
 
+    let pin = '';
     let completed = false;
+    let checking = false;
+
+    const dots = dialog.querySelectorAll('.pin-dot');
+    const status = dialog.querySelector('#archivePinStatus');
+    const keys = dialog.querySelectorAll('.glass-key');
 
     function finish(result) {
       if (completed) return;
@@ -119,6 +130,85 @@ function requestArchivePin() {
       dialog.remove();
       resolve(result);
     }
+
+    function updateDots() {
+      dots.forEach((dot, index) => {
+        dot.classList.toggle('filled', index < pin.length);
+      });
+    }
+
+    function clearPin(message = '6자리 숫자를 입력해 주세요.') {
+      pin = '';
+      updateDots();
+      status.textContent = message;
+    }
+
+    async function verifyPin() {
+      if (checking || pin.length !== 6) return;
+
+      checking = true;
+      keys.forEach(key => key.disabled = true);
+      status.textContent = '비밀번호를 확인하고 있어요...';
+
+      try {
+        const { data, error } = await db.rpc(
+          'verify_archive_pin',
+          { p_pin: pin }
+        );
+
+        if (error) {
+          console.error('인증 오류 상세:', error);
+          clearPin('인증 오류: ' + error.message);
+          return;
+        }
+
+        if (data === true) {
+          finish(true);
+          return;
+        }
+
+        clearPin('비밀번호가 틀렸거나 잠시 이용이 제한됐어요.');
+      } catch (err) {
+        console.error(err);
+        clearPin('오류가 발생했어요. 다시 시도해 주세요.');
+      } finally {
+        checking = false;
+        if (!completed) {
+          keys.forEach(key => {
+            key.disabled = key.dataset.action !== undefined
+              ? false
+              : key.dataset.number === undefined;
+          });
+        }
+      }
+    }
+
+    function addNumber(number) {
+      if (checking || pin.length >= 6) return;
+
+      pin += number;
+      updateDots();
+
+      if (pin.length === 6) {
+        verifyPin();
+      } else {
+        status.textContent = `${6 - pin.length}자리 남았어요.`;
+      }
+    }
+
+    keys.forEach(key => {
+      key.addEventListener('click', () => {
+        if (key.dataset.number !== undefined) {
+          addNumber(key.dataset.number);
+        }
+
+        if (key.dataset.action === 'delete' && !checking) {
+          pin = pin.slice(0, -1);
+          updateDots();
+          status.textContent = '숫자를 다시 입력해 주세요.';
+        }
+      });
+    });
 
     dialog.querySelector('#archivePinCancel').onclick = () => {
       finish(false);
@@ -129,49 +219,8 @@ function requestArchivePin() {
       finish(false);
     });
 
-    dialog.querySelector('#archivePinForm').onsubmit =
-      async e => {
-        e.preventDefault();
-
-        const pin = $('archivePinInput').value.trim();
-        const status = $('archivePinStatus');
-        const submit = dialog.querySelector('button[type="submit"]');
-
-        if (!/^[0-9]{6}$/.test(pin)) {
-          status.textContent = '6자리 숫자를 입력해 주세요.';
-          return;
-        }
-
-        submit.disabled = true;
-        status.textContent = '확인 중...';
-
-        const { data, error } = await db.rpc(
-          'verify_archive_pin',
-          { p_pin: pin }
-        );
-
-        submit.disabled = false;
-
-        if (error) {
-          console.error('인증 오류 상세:', error);
-          status.textContent =
-            '인증 오류: ' + error.message;
-          return;
-        }
-
-        if (data === true) {
-          finish(true);
-        } else {
-          status.textContent =
-            '비밀번호가 틀렸거나 잠시 이용이 제한됐어요.';
-          $('archivePinInput').value = '';
-          $('archivePinInput').focus();
-        }
-      };
-
     document.body.appendChild(dialog);
     dialog.showModal();
-    $('archivePinInput').focus();
   });
 }
 
@@ -188,44 +237,49 @@ $('backToLock').addEventListener('click', () => {
 });
 
 async function unlock() {
-  if (!db) {
-    alert('Supabase 연결을 확인해 주세요.');
-    return;
-  }
-
-  const { data, error } = await db.auth.getSession();
-
-  if (error) {
-    alert('로그인 확인 실패: ' + error.message);
-    return;
-  }
-
-  if (!data.session) {
-    const sign = await db.auth.signInAnonymously();
-
-    if (sign.error) {
-      alert('익명 로그인 실패: ' + sign.error.message);
+  try {
+    if (!db) {
+      alert('Supabase 연결을 확인해 주세요.');
       return;
     }
+
+    const { data, error } = await db.auth.getSession();
+
+    if (error) {
+      alert('로그인 확인 실패: ' + error.message);
+      return;
+    }
+
+    if (!data.session) {
+      const sign = await db.auth.signInAnonymously();
+
+      if (sign.error) {
+        alert('익명 로그인 실패: ' + sign.error.message);
+        return;
+      }
+    }
+
+    const userResult = await db.auth.getUser();
+
+    if (userResult.error || !userResult.data.user) {
+      alert('사용자 정보를 확인할 수 없어요.');
+      return;
+    }
+
+    userId = userResult.data.user.id;
+
+    const verified = await requestArchivePin();
+
+    if (!verified) return;
+
+    $('lockScreen').classList.add('hidden');
+    $('app').classList.remove('hidden');
+
+    await loadAll();
+  } catch (err) {
+    console.error(err);
+    alert('오류가 발생했어요: ' + err.message);
   }
-
-  const userResult = await db.auth.getUser();
-
-  if (userResult.error || !userResult.data.user) {
-    alert('사용자 정보를 확인할 수 없어요.');
-    return;
-  }
-
-  userId = userResult.data.user.id;
-
-  const verified = await requestArchivePin();
-
-  if (!verified) return;
-
-  $('lockScreen').classList.add('hidden');
-  $('app').classList.remove('hidden');
-
-  await loadAll();
 }
 
 // ==========================================
@@ -286,9 +340,7 @@ function renderCategories() {
   });
 
   $('mediaCategory').innerHTML = categories.map(c => `
-    <option value="${c.id}">
-      ${escapeHtml(c.name)}
-    </option>
+    <option value="${c.id}">${escapeHtml(c.name)}</option>
   `).join('');
 }
 
@@ -369,27 +421,12 @@ function renderMedia() {
 
         return `
           <article class="media-card">
-
             ${isVideo
-              ? `<video
-                   src="${m.signed_url}"
-                   controls
-                   playsinline
-                   preload="metadata"
-                 ></video>`
-              : `<img
-                   src="${m.signed_url}"
-                   loading="lazy"
-                   alt="${escapeHtml(m.caption || '추억 사진')}"
-                 >`
+              ? `<video src="${m.signed_url}" controls playsinline preload="metadata"></video>`
+              : `<img src="${m.signed_url}" loading="lazy" alt="${escapeHtml(m.caption || '추억 사진')}">`
             }
 
-            <button
-              class="delete-media"
-              data-id="${m.id}"
-            >
-              삭제
-            </button>
+            <button class="delete-media" data-id="${m.id}">삭제</button>
 
             <div class="media-meta">
               <p>${escapeHtml(m.caption || '우리의 순간')}</p>
@@ -399,7 +436,6 @@ function renderMedia() {
                 ${new Date(m.created_at).toLocaleDateString('ko-KR')}
               </small>
             </div>
-
           </article>
         `;
       }).join('')
@@ -410,11 +446,9 @@ function renderMedia() {
       </div>
     `;
 
-  $('mediaGrid')
-    .querySelectorAll('.delete-media')
-    .forEach(b => {
-      b.onclick = () => deleteMemory(b.dataset.id);
-    });
+  $('mediaGrid').querySelectorAll('.delete-media').forEach(b => {
+    b.onclick = () => deleteMemory(b.dataset.id);
+  });
 }
 
 // ==========================================
@@ -434,19 +468,16 @@ $('uploadForm').onsubmit = async e => {
   e.preventDefault();
 
   const file = $('mediaFile').files[0];
-
   if (!file) return;
 
   if (file.size > 150 * 1024 * 1024) {
-    $('uploadStatus').textContent =
-      '파일은 150MB 이하로 올려주세요.';
+    $('uploadStatus').textContent = '파일은 150MB 이하로 올려주세요.';
     return;
   }
 
   if (!file.type.startsWith('image/') &&
       !file.type.startsWith('video/')) {
-    $('uploadStatus').textContent =
-      '사진 또는 영상 파일만 올릴 수 있어요.';
+    $('uploadStatus').textContent = '사진 또는 영상 파일만 올릴 수 있어요.';
     return;
   }
 
@@ -465,14 +496,11 @@ $('uploadForm').onsubmit = async e => {
     });
 
   if (up.error) {
-    $('uploadStatus').textContent =
-      '업로드 실패: ' + up.error.message;
+    $('uploadStatus').textContent = '업로드 실패: ' + up.error.message;
     return;
   }
 
-  const cat = categories.find(
-    c => c.id === $('mediaCategory').value
-  );
+  const cat = categories.find(c => c.id === $('mediaCategory').value);
 
   const ins = await db
     .from('memories')
@@ -488,20 +516,14 @@ $('uploadForm').onsubmit = async e => {
 
   if (ins.error) {
     await db.storage.from('memories').remove([path]);
-
-    $('uploadStatus').textContent =
-      '저장 실패: ' + ins.error.message;
+    $('uploadStatus').textContent = '저장 실패: ' + ins.error.message;
     return;
   }
 
   $('uploadStatus').textContent = '추억이 추가됐어요!';
-
   $('uploadForm').reset();
 
-  setTimeout(() => {
-    $('uploadDialog').close();
-  }, 700);
-
+  setTimeout(() => $('uploadDialog').close(), 700);
   await loadMedia();
 };
 
@@ -513,7 +535,6 @@ async function deleteMemory(id) {
   if (!confirm('이 추억을 삭제할까요?')) return;
 
   const item = media.find(m => m.id === id);
-
   if (!item) return;
 
   const del = await db
@@ -572,25 +593,18 @@ async function loadLetters() {
           data-position="${i + 1}"
           data-name="${escapeHtml(l?.recipient_name || defaults[i])}"
         >
-          <span>
-            ${escapeHtml(l?.recipient_name || defaults[i])}
-          </span>
-          <span>
-            ${l?.body ? '편지 읽기' : '편지 쓰기'} ↗
-          </span>
+          <span>${escapeHtml(l?.recipient_name || defaults[i])}</span>
+          <span>${l?.body ? '편지 읽기' : '편지 쓰기'} ↗</span>
         </button>
       `;
     }).join('');
 
-  $('letterList')
-    .querySelectorAll('button')
-    .forEach(b => {
-      b.onclick = () =>
-        openLetter(
-          Number(b.dataset.position),
-          b.dataset.name
-        );
-    });
+  $('letterList').querySelectorAll('button').forEach(b => {
+    b.onclick = () => openLetter(
+      Number(b.dataset.position),
+      b.dataset.name
+    );
+  });
 }
 
 // ==========================================
@@ -599,7 +613,6 @@ async function loadLetters() {
 
 async function openLetter(position, name) {
   activeLetter = position;
-
   $('letterHeading').textContent = name + '에게';
 
   const { data, error } = await db
@@ -644,15 +657,12 @@ $('letterForm').onsubmit = async e => {
     return;
   }
 
-  const { data, error } = await db.rpc(
-    'save_letter',
-    {
-      p_position: activeLetter,
-      p_recipient_name: recipient,
-      p_body: body,
-      p_pin: pin
-    }
-  );
+  const { data, error } = await db.rpc('save_letter', {
+    p_position: activeLetter,
+    p_recipient_name: recipient,
+    p_body: body,
+    p_pin: pin
+  });
 
   if (error) {
     $('letterStatus').textContent = error.message;
@@ -665,7 +675,6 @@ $('letterForm').onsubmit = async e => {
   }
 
   $('letterStatus').textContent = '편지를 저장했어요!';
-
   await loadLetters();
 };
 
