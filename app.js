@@ -24,12 +24,12 @@ let isAdmin = false;
 const $ = id => document.getElementById(id);
 
 const MEMBERS = {
-  '0728': { name: '지민', role: 'admin' },
-  '1017': { name: '용준', role: 'friend', position: 1 },
-  '0317': { name: '엄지', role: 'friend', position: 2 },
-  '0530': { name: '강헌', role: 'friend', position: 3 },
-  '1121': { name: '시원', role: 'friend', position: 4 },
-  '0516': { name: '우혁', role: 'friend', position: 5 }
+  'jimin': { name: '지민', role: 'admin' },
+  'yongjun': { name: '용준', role: 'friend', position: 1 },
+  'eomji': { name: '엄지', role: 'friend', position: 2 },
+  'gangheon': { name: '강헌', role: 'friend', position: 3 },
+  'siwon': { name: '시원', role: 'friend', position: 4 },
+  'uhyeok': { name: '우혁', role: 'friend', position: 5 }
 };
 
 const escapeHtml = (s = '') =>
@@ -47,7 +47,7 @@ const requestedMember = params.get('to');
 activeMemberKey =
   requestedMember && MEMBERS[requestedMember]
     ? requestedMember
-    : '0728';
+    : 'jimin';
 
 const currentMember = MEMBERS[activeMemberKey];
 
