@@ -12,6 +12,10 @@ const db = window.supabase.createClient(
   SUPABASE_ANON_KEY
 );
 
+// ==========================================
+// 기본 변수
+// ==========================================
+
 let userId = null;
 let categories = [];
 let media = [];
@@ -23,13 +27,40 @@ let isAdmin = false;
 
 const $ = id => document.getElementById(id);
 
+// ==========================================
+// 회원 정보
+// ==========================================
+
 const MEMBERS = {
-  'jimin': { name: '지민', role: 'admin' },
-  'yongjun': { name: '용준', role: 'friend', position: 1 },
-  'eomji': { name: '엄지', role: 'friend', position: 2 },
-  'gangheon': { name: '강헌', role: 'friend', position: 3 },
-  'siwon': { name: '시원', role: 'friend', position: 4 },
-  'uhyeok': { name: '우혁', role: 'friend', position: 5 }
+  jimin: {
+    name: '지민',
+    role: 'admin'
+  },
+  yongjun: {
+    name: '용준',
+    role: 'friend',
+    position: 1
+  },
+  eomji: {
+    name: '엄지',
+    role: 'friend',
+    position: 2
+  },
+  gangheon: {
+    name: '강헌',
+    role: 'friend',
+    position: 3
+  },
+  siwon: {
+    name: '시원',
+    role: 'friend',
+    position: 4
+  },
+  uhyeok: {
+    name: '우혁',
+    role: 'friend',
+    position: 5
+  }
 };
 
 const escapeHtml = (s = '') =>
@@ -41,6 +72,10 @@ const escapeHtml = (s = '') =>
     "'": '&#39;'
   }[c]));
 
+// ==========================================
+// NFC 주소에서 회원 코드 읽기
+// ==========================================
+
 const params = new URLSearchParams(location.search);
 const requestedMember = params.get('to');
 
@@ -51,17 +86,19 @@ activeMemberKey =
 
 const currentMember = MEMBERS[activeMemberKey];
 
+// ==========================================
+// 첫 화면 제목
+// ==========================================
+
 const heroTitle = document.querySelector('.hero-copy h1');
 const heroSubtitle = document.querySelector('.hero-copy>span');
 
 if (heroTitle) {
-  heroTitle.innerHTML =
-    'OUR<br>2026';
+  heroTitle.innerHTML = 'OUR<br>2026';
 }
 
 if (heroSubtitle) {
-  heroSubtitle.textContent =
-    '체육국과 함께한 순간들';
+  heroSubtitle.textContent = '체육국과 함께한 순간들';
 }
 
 // ==========================================
@@ -90,6 +127,31 @@ function setLockClock() {
 
 setLockClock();
 setInterval(setLockClock, 30000);
+
+// ==========================================
+// 관리자 전용 화면 설정
+// ==========================================
+
+function updateAdminInterface() {
+  const adminElements = [
+    'addCategory',
+    'showUpload'
+  ];
+
+  adminElements.forEach(id => {
+    const element = $(id);
+
+    if (element) {
+      element.classList.toggle('hidden', !isAdmin);
+    }
+  });
+
+  const newCategory = $('newCategory');
+
+  if (newCategory) {
+    newCategory.classList.toggle('hidden', !isAdmin);
+  }
+}
 
 // ==========================================
 // 개인 PIN 입력 — 4자리
@@ -240,8 +302,7 @@ function requestMemberPin() {
           pin += key.dataset.number;
           updateDots();
 
-          status.textContent =
-            `${pin.length}/4자리 입력됨`;
+          status.textContent = `${pin.length}/4자리 입력됨`;
         }
 
         if (key.dataset.action === 'delete') {
@@ -311,6 +372,8 @@ async function unlock() {
     if (!verified) return;
 
     isAdmin = currentMember.role === 'admin';
+
+    updateAdminInterface();
 
     $('lockScreen').classList.add('hidden');
     $('app').classList.remove('hidden');
@@ -474,9 +537,11 @@ function renderMedia() {
                    alt="${escapeHtml(m.caption || '추억 사진')}">`
             }
 
-            <button class="delete-media" data-id="${m.id}">
-              삭제
-            </button>
+            ${isAdmin ? `
+              <button class="delete-media" data-id="${escapeHtml(m.id)}">
+                삭제
+              </button>
+            ` : ''}
 
             <div class="media-meta">
               <p>${escapeHtml(m.caption || '우리의 순간')}</p>
@@ -506,6 +571,11 @@ function renderMedia() {
 // ==========================================
 
 $('showUpload').onclick = () => {
+  if (!isAdmin) {
+    alert('관리자만 사진과 영상을 추가할 수 있어요.');
+    return;
+  }
+
   if (!categories.length) {
     alert('먼저 카테고리를 하나 만들어 주세요.');
     return;
@@ -516,6 +586,11 @@ $('showUpload').onclick = () => {
 
 $('uploadForm').onsubmit = async e => {
   e.preventDefault();
+
+  if (!isAdmin) {
+    alert('관리자만 사진과 영상을 업로드할 수 있어요.');
+    return;
+  }
 
   const file = $('mediaFile').files[0];
   if (!file) return;
@@ -589,6 +664,11 @@ $('uploadForm').onsubmit = async e => {
 // ==========================================
 
 async function deleteMemory(id) {
+  if (!isAdmin) {
+    alert('관리자만 추억을 삭제할 수 있어요.');
+    return;
+  }
+
   if (!confirm('이 추억을 삭제할까요?')) return;
 
   const item = media.find(m => m.id === id);
@@ -676,10 +756,10 @@ async function openLetter(position, name) {
   $('letterPin').value = '';
   $('letterStatus').textContent = '';
 
-  // 편지 내용은 친구도 읽을 수 있음
+  // 친구는 편지 읽기만 가능
   $('letterBody').readOnly = !isAdmin;
 
-  // 받는 사람 이름 영역
+  // 받는 사람 이름 입력란
   const recipientLabel =
     $('letterRecipient').closest('label');
 
@@ -687,7 +767,7 @@ async function openLetter(position, name) {
     recipientLabel.classList.toggle('hidden', !isAdmin);
   }
 
-  // 수정 비밀번호 영역
+  // 수정 비밀번호 입력란
   const pinLabel =
     $('letterPin').closest('label');
 
@@ -704,7 +784,6 @@ async function openLetter(position, name) {
     submitButton.classList.toggle('hidden', !isAdmin);
   }
 
-  // 친구는 수정할 수 없음
   $('letterRecipient').disabled = !isAdmin;
   $('letterPin').disabled = !isAdmin;
 
