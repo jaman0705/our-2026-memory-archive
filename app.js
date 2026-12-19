@@ -1,7 +1,7 @@
 
 // ==========================================
 // OUR 2026 — Memory Archive
-// Personal 4-Digit PIN + Liquid Glass Edition
+// Monthly Archive + Personal Letter PIN
 // ==========================================
 
 const SUPABASE_URL = 'https://lmxawonklhpirubvcero.supabase.co';
@@ -13,111 +13,127 @@ const db = window.supabase.createClient(
 );
 
 // ==========================================
-// 기본 변수
+// STATE
 // ==========================================
 
 let userId = null;
-let categories = [];
 let media = [];
 let letters = [];
-let activeCategory = 'all';
+
+let activeMonth = null;
 let activeLetter = null;
 let activeMemberKey = null;
 let isAdmin = false;
 
-const $ = id => document.getElementById(id);
-
-// ==========================================
-// 회원 정보
-// ==========================================
+const MONTHS = [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
 
 const MEMBERS = {
-  jimin: {
-    name: '지민',
-    role: 'admin'
-  },
-  yongjun: {
-    name: '용준',
-    role: 'friend',
-    position: 1
-  },
-  eomji: {
-    name: '엄지',
-    role: 'friend',
-    position: 2
-  },
-  gangheon: {
-    name: '강헌',
-    role: 'friend',
-    position: 3
-  },
-  siwon: {
-    name: '시원',
-    role: 'friend',
-    position: 4
-  },
-  uhyeok: {
-    name: '우혁',
-    role: 'friend',
-    position: 5
-  }
+  jimin: { name: '지민', role: 'admin' },
+  yongjun: { name: '용준', role: 'friend', position: 1 },
+  eomji: { name: '엄지', role: 'friend', position: 2 },
+  gangheon: { name: '강헌', role: 'friend', position: 3 },
+  siwon: { name: '시원', role: 'friend', position: 4 },
+  uhyeok: { name: '우혁', role: 'friend', position: 5 }
 };
 
-const escapeHtml = (s = '') =>
-  String(s).replace(/[&<>"']/g, c => ({
-    '&': '&amp;',
-    '<': '&lt;',
-    '>': '&gt;',
-    '"': '&quot;',
-    "'": '&#39;'
-  }[c]));
-
-// ==========================================
-// NFC 주소에서 회원 코드 읽기
-// ==========================================
-
 const params = new URLSearchParams(location.search);
-const requestedMember = params.get('to');
+activeMemberKey = params.get('to') || 'jimin';
 
-activeMemberKey =
-  requestedMember && MEMBERS[requestedMember]
-    ? requestedMember
-    : 'jimin';
+if (!MEMBERS[activeMemberKey]) {
+  activeMemberKey = 'jimin';
+}
 
 const currentMember = MEMBERS[activeMemberKey];
 
 // ==========================================
-// 첫 화면 제목
+// ELEMENTS
 // ==========================================
 
-const heroTitle = document.querySelector('.hero-copy h1');
-const heroSubtitle = document.querySelector('.hero-copy>span');
+const $ = (selector) => document.querySelector(selector);
 
-if (heroTitle) {
-  heroTitle.innerHTML = 'OUR<br>2026';
+const lockScreen = $('#lockScreen');
+const app = $('#app');
+
+const monthView = $('#monthView');
+const monthGrid = $('#monthGrid');
+
+const mediaView = $('#mediaView');
+const mediaGrid = $('#mediaGrid');
+const selectedMonthLabel = $('#selectedMonthLabel');
+const backToMonths = $('#backToMonths');
+
+const showUpload = $('#showUpload');
+const uploadDialog = $('#uploadDialog');
+const uploadForm = $('#uploadForm');
+const mediaMonth = $('#mediaMonth');
+const mediaFile = $('#mediaFile');
+const mediaCaption = $('#mediaCaption');
+const uploadStatus = $('#uploadStatus');
+
+const letterList = $('#letterList');
+const letterHeading = $('#letterHeading');
+const letterBody = $('#letterBody');
+const letterRecipient = $('#letterRecipient');
+const letterPin = $('#letterPin');
+const letterStatus = $('#letterStatus');
+const letterForm = $('#letterForm');
+const letterDialog = $('#letterDialog');
+
+// ==========================================
+// UTILITIES
+// ==========================================
+
+function escapeHtml(value = '') {
+  return String(value).replace(/[&<>"']/g, (char) => ({
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '"': '&quot;',
+    "'": '&#039;'
+  })[char]);
 }
 
-if (heroSubtitle) {
-  heroSubtitle.textContent = '체육국과 함께한 순간들';
+function formatDate(value) {
+  if (!value) return '';
+
+  return new Date(value).toLocaleDateString('ko-KR', {
+    year: 'numeric',
+    month: 'long',
+    day: 'numeric'
+  });
+}
+
+function getMemoryMonth(item) {
+  if (item.memory_month != null) {
+    return Number(item.memory_month);
+  }
+
+  if (!item.created_at) return null;
+
+  return new Date(item.created_at).getMonth() + 1;
 }
 
 // ==========================================
-// 시계
+// LOCK SCREEN CLOCK
 // ==========================================
 
-function setLockClock() {
-  const d = new Date();
+function updateClock() {
+  const now = new Date();
 
-  if ($('lockTime')) {
-    $('lockTime').textContent = d.toLocaleTimeString('ko-KR', {
+  const timeElement = $('#lockTime');
+  const dateElement = $('#lockDate');
+
+  if (timeElement) {
+    timeElement.textContent = now.toLocaleTimeString('ko-KR', {
       hour: '2-digit',
       minute: '2-digit',
       hour12: false
     });
   }
 
-  if ($('lockDate')) {
-    $('lockDate').textContent = d.toLocaleDateString('ko-KR', {
+  if (dateElement) {
+    dateElement.textContent = now.toLocaleDateString('ko-KR', {
+      year: 'numeric',
       month: 'long',
       day: 'numeric',
       weekday: 'long'
@@ -125,139 +141,95 @@ function setLockClock() {
   }
 }
 
-setLockClock();
-setInterval(setLockClock, 30000);
+updateClock();
+setInterval(updateClock, 1000);
 
 // ==========================================
-// 관리자 전용 화면 설정
+// ADMIN INTERFACE
 // ==========================================
 
 function updateAdminInterface() {
-  const adminElements = [
-    'addCategory',
-    'showUpload'
-  ];
-
-  adminElements.forEach(id => {
-    const element = $(id);
-
-    if (element) {
-      element.classList.toggle('hidden', !isAdmin);
-    }
-  });
-
-  const newCategory = $('newCategory');
-
-  if (newCategory) {
-    newCategory.classList.toggle('hidden', !isAdmin);
+  if (showUpload) {
+    showUpload.hidden = !isAdmin;
   }
 }
 
 // ==========================================
-// 개인 PIN 입력 — 4자리
+// PERSONAL PIN
 // ==========================================
 
 function requestMemberPin() {
-  return new Promise(resolve => {
+  return new Promise((resolve) => {
+    const existing = document.querySelector('#memberPinDialog');
+
+    if (existing) existing.remove();
+
     const dialog = document.createElement('dialog');
-    dialog.className = 'archive-pin-modal';
+    dialog.id = 'memberPinDialog';
 
     dialog.innerHTML = `
-      <div class="glass-pin-content">
-        <div class="pin-top-icon">✦</div>
-
-        <span class="eyebrow">PRIVATE ARCHIVE</span>
-        <h2>우리의 2026</h2>
-
-        <p class="pin-description">
-          ${escapeHtml(currentMember.name)}님의 개인 비밀번호를 입력해 주세요.
-        </p>
+      <div class="pin-content">
+        <p class="eyebrow">PERSONAL ACCESS</p>
+        <h2>${escapeHtml(currentMember.name)}</h2>
+        <p class="pin-description">개인 비밀번호 4자리를 입력해주세요.</p>
 
         <div class="pin-dots">
-          ${Array.from({ length: 4 }, () =>
-            '<span class="pin-dot"></span>'
-          ).join('')}
+          <span></span>
+          <span></span>
+          <span></span>
+          <span></span>
         </div>
 
-        <p id="archivePinStatus" class="pin-status">
-          숫자 4자리를 입력해 주세요.
-        </p>
-
-        <div class="glass-keypad">
-          ${[1,2,3,4,5,6,7,8,9].map(n => `
-            <button type="button" class="glass-key" data-number="${n}">
-              ${n}
-            </button>
-          `).join('')}
-
-          <button type="button" class="glass-key keypad-empty" disabled></button>
-
-          <button type="button" class="glass-key" data-number="0">
-            0
-          </button>
-
-          <button type="button" class="glass-key keypad-delete"
-            data-action="delete">
-            ⌫
-          </button>
+        <div class="pin-keypad">
+          ${[1, 2, 3, 4, 5, 6, 7, 8, 9, 'delete', 0, 'confirm']
+            .map((number) => `
+              <button type="button" data-key="${number}">
+                ${number === 'delete' ? '⌫' :
+                  number === 'confirm' ? '확인' : number}
+              </button>
+            `).join('')}
         </div>
 
-        <button type="button" id="verifyMemberPin" class="pin-cancel">
-          비밀번호 확인
-        </button>
-
-        <button type="button" id="archivePinCancel" class="pin-cancel">
-          돌아가기
-        </button>
+        <p class="pin-error" aria-live="polite"></p>
       </div>
     `;
 
     document.body.appendChild(dialog);
+    dialog.showModal();
 
     let pin = '';
-    let completed = false;
-    let checking = false;
+    let finished = false;
 
-    const dots = dialog.querySelectorAll('.pin-dot');
-    const status = dialog.querySelector('#archivePinStatus');
-    const keys = dialog.querySelectorAll('.glass-key');
-    const verifyButton = dialog.querySelector('#verifyMemberPin');
+    const dots = dialog.querySelectorAll('.pin-dots span');
+    const error = dialog.querySelector('.pin-error');
 
-    function finish(result) {
-      if (completed) return;
-
-      completed = true;
+    function finish(value) {
+      if (finished) return;
+      finished = true;
       dialog.close();
       dialog.remove();
-      resolve(result);
+      resolve(value);
     }
 
     function updateDots() {
       dots.forEach((dot, index) => {
-        dot.classList.toggle('filled', index < pin.length);
+        dot.classList.toggle('active', index < pin.length);
       });
     }
 
-    function clearPin(message) {
-      pin = '';
-      updateDots();
-      status.textContent = message;
-    }
-
     async function verifyPin() {
-      if (checking || pin.length !== 4) {
+      if (pin.length !== 4) {
+        error.textContent = '숫자 4자리를 입력해주세요.';
         return;
       }
 
-      checking = true;
+      const buttons = dialog.querySelectorAll('button');
+      buttons.forEach((button) => button.disabled = true);
 
-      keys.forEach(key => key.disabled = true);
-      verifyButton.disabled = true;
-
-      status.textContent = '개인 인증 확인 중...';
+      error.textContent = '확인 중...';
 
       try {
-        const { data, error } = await db.rpc(
+        const { data, error: rpcError } = await db.rpc(
           'verify_letter_member',
           {
             p_member_key: activeMemberKey,
@@ -265,107 +237,85 @@ function requestMemberPin() {
           }
         );
 
-        if (error) {
-          console.error(error);
-          clearPin('인증 오류가 발생했어요. 다시 시도해 주세요.');
-          return;
-        }
+        if (rpcError) throw rpcError;
 
         if (data === true) {
           finish(true);
           return;
         }
 
-        clearPin('비밀번호가 틀렸거나 인증이 제한됐어요.');
+        pin = '';
+        updateDots();
+        error.textContent = '비밀번호가 올바르지 않습니다.';
 
       } catch (err) {
         console.error(err);
-        clearPin('오류가 발생했어요. 다시 시도해 주세요.');
-
+        pin = '';
+        updateDots();
+        error.textContent = '인증 오류가 발생했습니다. 잠시 후 다시 시도해주세요.';
       } finally {
-        checking = false;
-
-        if (!completed) {
-          keys.forEach(key => key.disabled = false);
-          verifyButton.disabled = false;
+        if (!finished) {
+          buttons.forEach((button) => button.disabled = false);
         }
       }
     }
 
-    keys.forEach(key => {
-      key.addEventListener('click', () => {
-        if (checking) return;
+    dialog.querySelector('.pin-keypad').addEventListener('click', (event) => {
+      const button = event.target.closest('button');
+      if (!button || button.disabled) return;
 
-        if (key.dataset.number !== undefined) {
-          if (pin.length >= 4) return;
+      const key = button.dataset.key;
 
-          pin += key.dataset.number;
-          updateDots();
+      if (key === 'delete') {
+        pin = pin.slice(0, -1);
+        error.textContent = '';
+        updateDots();
+        return;
+      }
 
-          status.textContent = `${pin.length}/4자리 입력됨`;
-        }
+      if (key === 'confirm') {
+        verifyPin();
+        return;
+      }
 
-        if (key.dataset.action === 'delete') {
-          pin = pin.slice(0, -1);
-          updateDots();
-          status.textContent = '숫자를 다시 입력해 주세요.';
-        }
-      });
+      if (/^\d$/.test(key) && pin.length < 4) {
+        pin += key;
+        error.textContent = '';
+        updateDots();
+      }
     });
 
-    verifyButton.onclick = verifyPin;
-
-    dialog.querySelector('#archivePinCancel').onclick = () => {
-      finish(false);
-    };
-
-    dialog.addEventListener('cancel', e => {
-      e.preventDefault();
+    dialog.addEventListener('cancel', (event) => {
+      event.preventDefault();
       finish(false);
     });
 
-    dialog.showModal();
+    updateDots();
   });
 }
 
 // ==========================================
-// 첫 화면 및 로그인
+// LOGIN
 // ==========================================
 
-$('openArchive').addEventListener('click', unlock);
-
-$('backToLock').addEventListener('click', () => {
-  $('app').classList.add('hidden');
-  $('lockScreen').classList.remove('hidden');
-  window.scrollTo(0, 0);
-});
-
 async function unlock() {
+  const openButton = $('#openArchive');
+
+  if (openButton) openButton.disabled = true;
+
   try {
-    const { data, error } = await db.auth.getSession();
+    const { data: sessionData } = await db.auth.getSession();
 
-    if (error) {
-      alert('로그인 확인 실패: ' + error.message);
-      return;
+    if (!sessionData.session) {
+      const { error } = await db.auth.signInAnonymously();
+      if (error) throw error;
     }
 
-    if (!data.session) {
-      const sign = await db.auth.signInAnonymously();
+    const { data: userData, error: userError } = await db.auth.getUser();
 
-      if (sign.error) {
-        alert('익명 로그인 실패: ' + sign.error.message);
-        return;
-      }
-    }
+    if (userError) throw userError;
 
-    const userResult = await db.auth.getUser();
-
-    if (userResult.error || !userResult.data.user) {
-      alert('사용자 정보를 확인할 수 없어요.');
-      return;
-    }
-
-    userId = userResult.data.user.id;
+    userId = userData.user.id;
 
     const verified = await requestMemberPin();
 
@@ -375,109 +325,92 @@ async function unlock() {
 
     updateAdminInterface();
 
-    $('lockScreen').classList.add('hidden');
-    $('app').classList.remove('hidden');
+    lockScreen.hidden = true;
+    app.hidden = false;
 
     await loadAll();
 
-  } catch (err) {
-    console.error(err);
-    alert('오류가 발생했어요: ' + err.message);
+  } catch (error) {
+    console.error(error);
+    alert('접속 중 오류가 발생했습니다. 다시 시도해주세요.');
+  } finally {
+    if (openButton) openButton.disabled = false;
   }
 }
 
+$('#openArchive')?.addEventListener('click', unlock);
+
 // ==========================================
-// 전체 데이터
+// LOAD ALL
 // ==========================================
 
 async function loadAll() {
   await Promise.all([
-    loadCategories(),
     loadMedia(),
     loadLetters()
   ]);
+
+  renderMonths();
 }
 
 // ==========================================
-// 카테고리
+// MONTHS
 // ==========================================
 
-async function loadCategories() {
-  const { data, error } = await db
-    .from('categories')
-    .select('*')
-    .order('created_at');
+function renderMonths() {
+  if (!monthGrid) return;
 
-  if (error) {
-    console.error(error);
-    alert('카테고리를 불러오지 못했어요.');
-    return;
-  }
+  monthGrid.innerHTML = MONTHS.map((month) => `
+    <button
+      type="button"
+      class="month-tile"
+      data-month="${month}"
+    >
+      <span>${month}월</span>
+    </button>
+  `).join('');
 
-  categories = data || [];
-  renderCategories();
-}
-
-function renderCategories() {
-  const filters = $('categoryFilters');
-
-  filters.innerHTML =
-    '<button class="chip ' +
-    (activeCategory === 'all' ? 'active' : '') +
-    '" data-category="all">전체</button>' +
-
-    categories.map(c => `
-      <button class="chip ${
-        activeCategory === c.id ? 'active' : ''
-      }" data-category="${c.id}">
-        ${escapeHtml(c.name)}
-      </button>
-    `).join('');
-
-  filters.querySelectorAll('button').forEach(b => {
-    b.onclick = () => {
-      activeCategory = b.dataset.category;
-      renderCategories();
-      renderMedia();
-    };
+  monthGrid.querySelectorAll('[data-month]').forEach((button) => {
+    button.addEventListener('click', () => {
+      openMonth(Number(button.dataset.month));
+    });
   });
 
-  $('mediaCategory').innerHTML = categories.map(c => `
-    <option value="${c.id}">${escapeHtml(c.name)}</option>
-  `).join('');
+  if (mediaMonth) {
+    mediaMonth.innerHTML = MONTHS.map((month) => `
+      <option value="${month}">${month}월</option>
+    `).join('');
+  }
 }
 
-$('addCategory').onclick = async () => {
-  if (!isAdmin) {
-    alert('관리자만 카테고리를 추가할 수 있어요.');
-    return;
+function openMonth(month) {
+  activeMonth = month;
+
+  if (monthView) monthView.hidden = true;
+  if (mediaView) mediaView.hidden = false;
+
+  if (selectedMonthLabel) {
+    selectedMonthLabel.textContent = `${month}월`;
   }
 
-  const name = $('newCategory').value.trim();
-
-  if (!name) {
-    alert('카테고리 이름을 입력해 주세요.');
-    return;
+  if (mediaMonth) {
+    mediaMonth.value = String(month);
   }
 
-  const { error } = await db
-    .from('categories')
-    .insert({
-      name,
-      created_by: userId
-    });
+  renderMedia();
+}
 
-  if (error) {
-    alert('카테고리 생성 실패: ' + error.message);
-    return;
-  }
+function returnToMonths() {
+  activeMonth = null;
 
-  $('newCategory').value = '';
-  await loadCategories();
-};
+  if (mediaView) mediaView.hidden = true;
+  if (monthView) monthView.hidden = false;
+}
+
+backToMonths?.addEventListener('click', returnToMonths);
 
 // ==========================================
-// 사진 및 영상 불러오기
+// LOAD MEDIA
 // ==========================================
 
 async function loadMedia() {
@@ -488,376 +421,395 @@ async function loadMedia() {
 
   if (error) {
     console.error(error);
-    alert('추억을 불러오지 못했어요.');
-    return;
+    throw error;
   }
 
-  media = [];
+  media = data || [];
 
-  for (const item of data || []) {
-    const { data: signed, error: signedError } =
-      await db.storage
-        .from('memories')
-        .createSignedUrl(item.storage_path, 3600);
+  await Promise.all(media.map(async (item) => {
+    if (!item.storage_path) return;
 
-    if (signedError) {
-      console.error(signedError);
-      continue;
+    const { data: signedData, error: signedError } = await db.storage
+      .from('memories')
+      .createSignedUrl(item.storage_path, 3600);
+
+    if (!signedError && signedData) {
+      item.signed_url = signedData.signedUrl;
     }
-
-    media.push({
-      ...item,
-      signed_url: signed.signedUrl
-    });
-  }
+  }));
 
   renderMedia();
 }
 
 // ==========================================
-// 사진 및 영상 화면
+// RENDER MEDIA
 // ==========================================
 
 function renderMedia() {
-  const rows = activeCategory === 'all'
-    ? media
-    : media.filter(m => m.category_id === activeCategory);
+  if (!mediaGrid) return;
 
-  $('mediaGrid').innerHTML = rows.length
-    ? rows.map(m => {
-        const isVideo = m.mime_type?.startsWith('video/');
+  if (activeMonth === null) {
+    mediaGrid.innerHTML = '';
+    return;
+  }
 
-        return `
-          <article class="media-card">
-            ${isVideo
-              ? `<video src="${escapeHtml(m.signed_url)}"
-                   controls playsinline preload="metadata"></video>`
-              : `<img src="${escapeHtml(m.signed_url)}"
-                   loading="lazy"
-                   alt="${escapeHtml(m.caption || '추억 사진')}">`
-            }
+  const filtered = media.filter((item) => {
+    return getMemoryMonth(item) === activeMonth;
+  });
 
-            ${isAdmin ? `
-              <button class="delete-media" data-id="${escapeHtml(m.id)}">
-                삭제
-              </button>
-            ` : ''}
-
-            <div class="media-meta">
-              <p>${escapeHtml(m.caption || '우리의 순간')}</p>
-              <small>
-                ${escapeHtml(m.category_name || '기록')}
-                ·
-                ${new Date(m.created_at).toLocaleDateString('ko-KR')}
-              </small>
-            </div>
-          </article>
-        `;
-      }).join('')
-    : `
+  if (filtered.length === 0) {
+    mediaGrid.innerHTML = `
       <div class="empty-state">
-        이곳에는 아직 추억이 없어요.<br>
-        사진이나 영상을 추가해 주세요.
+        <p>${activeMonth}월의 기록이 아직 없습니다.</p>
+        <span>이 달의 순간들이 이곳에 모일 거예요.</span>
       </div>
     `;
+    return;
+  }
 
-  $('mediaGrid').querySelectorAll('.delete-media').forEach(b => {
-    b.onclick = () => deleteMemory(b.dataset.id);
-  });
+  mediaGrid.innerHTML = filtered.map((item) => {
+    const isVideo = item.mime_type?.startsWith('video/');
+
+    const mediaElement = item.signed_url
+      ? isVideo
+        ? `<video src="${escapeHtml(item.signed_url)}" controls playsinline></video>`
+        : `<img src="${escapeHtml(item.signed_url)}" alt="${escapeHtml(item.caption || '추억 사진')}" loading="lazy">`
+      : `<div class="media-unavailable">미디어를 불러올 수 없습니다.</div>`;
+
+    return `
+      <article class="media-card">
+        <div class="media-frame">
+          ${mediaElement}
+        </div>
+
+        <div class="media-info">
+          <p>${escapeHtml(item.caption || '')}</p>
+          <span>${escapeHtml(formatDate(item.created_at))}</span>
+
+          ${isAdmin ? `
+            <button
+              type="button"
+              class="delete-media"
+              data-delete="${escapeHtml(item.id)}"
+            >삭제</button>
+          ` : ''}
+        </div>
+      </article>
+    `;
+  }).join('');
+
+  if (isAdmin) {
+    mediaGrid.querySelectorAll('[data-delete]').forEach((button) => {
+      button.addEventListener('click', () => {
+        deleteMemory(button.dataset.delete);
+      });
+    });
+  }
 }
 
 // ==========================================
-// 사진 업로드
+// UPLOAD
 // ==========================================
 
-$('showUpload').onclick = () => {
-  if (!isAdmin) {
-    alert('관리자만 사진과 영상을 추가할 수 있어요.');
+showUpload?.addEventListener('click', () => {
+  if (!isAdmin) return;
+
+  if (mediaMonth) {
+    mediaMonth.value = String(activeMonth || 2);
+  }
+
+  if (uploadStatus) uploadStatus.textContent = '';
+
+  uploadDialog?.showModal();
+});
+
+uploadForm?.addEventListener('submit', async (event) => {
+  event.preventDefault();
+
+  if (!isAdmin || !userId) return;
+
+  const file = mediaFile?.files?.[0];
+  const month = Number(mediaMonth?.value);
+  const caption = mediaCaption?.value?.trim() || '';
+
+  if (!file) {
+    uploadStatus.textContent = '파일을 선택해주세요.';
     return;
   }
 
-  if (!categories.length) {
-    alert('먼저 카테고리를 하나 만들어 주세요.');
+  if (!MONTHS.includes(month)) {
+    uploadStatus.textContent = '올바른 월을 선택해주세요.';
     return;
   }
 
-  $('uploadDialog').showModal();
-};
-
-$('uploadForm').onsubmit = async e => {
-  e.preventDefault();
-
-  if (!isAdmin) {
-    alert('관리자만 사진과 영상을 업로드할 수 있어요.');
+  if (!file.type.startsWith('image/') && !file.type.startsWith('video/')) {
+    uploadStatus.textContent = '사진 또는 영상 파일만 업로드할 수 있습니다.';
     return;
   }
-
-  const file = $('mediaFile').files[0];
-  if (!file) return;
 
   if (file.size > 150 * 1024 * 1024) {
-    $('uploadStatus').textContent =
-      '파일은 150MB 이하로 올려주세요.';
+    uploadStatus.textContent = '파일은 150MB 이하만 업로드할 수 있습니다.';
     return;
   }
 
-  if (!file.type.startsWith('image/') &&
-      !file.type.startsWith('video/')) {
-    $('uploadStatus').textContent =
-      '사진 또는 영상 파일만 올릴 수 있어요.';
-    return;
-  }
+  const submitButton = uploadForm.querySelector('[type="submit"]');
 
-  $('uploadStatus').textContent = '업로드 중...';
+  if (submitButton) submitButton.disabled = true;
 
-  const ext = (file.name.split('.').pop() || 'bin')
-    .replace(/[^a-zA-Z0-9]/g, '');
+  uploadStatus.textContent = '업로드 중입니다...';
 
-  const path = `${userId}/${crypto.randomUUID()}.${ext}`;
+  const extension = file.name.split('.').pop() || 'file';
+  const storagePath = `${userId}/${crypto.randomUUID()}.${extension}`;
 
-  const up = await db.storage
-    .from('memories')
-    .upload(path, file, {
-      upsert: false,
-      contentType: file.type
-    });
+  try {
+    const { error: uploadError } = await db.storage
+      .from('memories')
+      .upload(storagePath, file, {
+        contentType: file.type,
+        upsert: false
+      });
 
-  if (up.error) {
-    $('uploadStatus').textContent =
-      '업로드 실패: ' + up.error.message;
-    return;
-  }
+    if (uploadError) throw uploadError;
 
-  const cat = categories.find(
-    c => c.id === $('mediaCategory').value
-  );
+    const { error: insertError } = await db
+      .from('memories')
+      .insert({
+        owner_id: userId,
+        storage_path: storagePath,
+        public_url: null,
+        mime_type: file.type,
+        caption,
+        memory_month: month,
+        category_id: null,
+        category_name: `${month}월`
+      });
 
-  const ins = await db
-    .from('memories')
-    .insert({
-      owner_id: userId,
-      storage_path: path,
-      public_url: null,
-      mime_type: file.type,
-      caption: $('mediaCaption').value.trim(),
-      category_id: cat?.id || null,
-      category_name: cat?.name || '기록'
-    });
+    if (insertError) {
+      await db.storage.from('memories').remove([storagePath]);
+      throw insertError;
+    }
 
-  if (ins.error) {
-    await db.storage.from('memories').remove([path]);
+    uploadStatus.textContent = '업로드 완료!';
 
-    $('uploadStatus').textContent =
-      '저장 실패: ' + ins.error.message;
-    return;
-  }
+    uploadForm.reset();
 
-  $('uploadStatus').textContent = '추억이 추가됐어요!';
-  $('uploadForm').reset();
+    if (mediaMonth) {
+      mediaMonth.value = String(month);
+    }
 
-  setTimeout(() => $('uploadDialog').close(), 700);
-  await loadMedia();
-};
+    await loadMedia();
 
-// ==========================================
-// 사진 및 영상 삭제
-// ==========================================
+    if (activeMonth === month) {
+      renderMedia();
+    }
 
-async function deleteMemory(id) {
-  if (!isAdmin) {
-    alert('관리자만 추억을 삭제할 수 있어요.');
-    return;
-  }
+    setTimeout(() => {
+      uploadDialog?.close();
+    }, 500);
 
-  if (!confirm('이 추억을 삭제할까요?')) return;
-
-  const item = media.find(m => m.id === id);
-  if (!item) return;
-
-  const del = await db
-    .from('memories')
-    .delete()
-    .eq('id', id);
-
-  if (del.error) {
-    alert('삭제 실패: ' + del.error.message);
-    return;
-  }
-
-  const storageDelete = await db.storage
-    .from('memories')
-    .remove([item.storage_path]);
-
-  if (storageDelete.error) {
-    console.error(storageDelete.error);
-    alert('게시물은 삭제했지만 저장 파일 삭제에 실패했어요.');
-  }
-
-  await loadMedia();
-}
-
-// ==========================================
-// 개인별 편지 목록
-// ==========================================
-
-async function loadLetters() {
-  const { data, error } = await db.rpc(
-    'get_accessible_letters'
-  );
-
-  if (error) {
+  } catch (error) {
     console.error(error);
-    alert('편지를 불러오지 못했어요: ' + error.message);
-    return;
+    uploadStatus.textContent = '업로드 실패: ' + (error.message || '오류가 발생했습니다.');
+  } finally {
+    if (submitButton) submitButton.disabled = false;
   }
-
-  letters = data || [];
-
-  $('letterList').innerHTML = letters.map(l => `
-    <button
-      class="letter-item"
-      data-position="${l.position}"
-      data-name="${escapeHtml(l.recipient_name)}"
-    >
-      <span>${escapeHtml(l.recipient_name)}</span>
-      <span>편지 읽기 ↗</span>
-    </button>
-  `).join('');
-
-  $('letterList').querySelectorAll('button').forEach(b => {
-    b.onclick = () => openLetter(
-      Number(b.dataset.position),
-      b.dataset.name
-    );
-  });
-}
-
-// ==========================================
-// 편지 열기
-// 관리자: 읽기 및 수정
-// 친구: 읽기 전용
-// ==========================================
-
-async function openLetter(position, name) {
-  const data = letters.find(
-    l => l.position === position
-  );
-
-  if (!data) {
-    alert('이 편지를 열람할 권한이 없어요.');
-    return;
-  }
-
-  activeLetter = position;
-
-  $('letterHeading').textContent = name + '에게';
-  $('letterBody').value = data.body || '';
-  $('letterRecipient').value = data.recipient_name || name;
-  $('letterPin').value = '';
-  $('letterStatus').textContent = '';
-
-  // 친구는 편지 읽기만 가능
-  $('letterBody').readOnly = !isAdmin;
-
-  // 받는 사람 이름 입력란
-  const recipientLabel =
-    $('letterRecipient').closest('label');
-
-  if (recipientLabel) {
-    recipientLabel.classList.toggle('hidden', !isAdmin);
-  }
-
-  // 수정 비밀번호 입력란
-  const pinLabel =
-    $('letterPin').closest('label');
-
-  if (pinLabel) {
-    pinLabel.classList.toggle('hidden', !isAdmin);
-  }
-
-  // 저장 버튼
-  const submitButton = $('letterForm').querySelector(
-    '[type="submit"]'
-  );
-
-  if (submitButton) {
-    submitButton.classList.toggle('hidden', !isAdmin);
-  }
-
-  $('letterRecipient').disabled = !isAdmin;
-  $('letterPin').disabled = !isAdmin;
-
-  $('letterDialog').showModal();
-}
-
-// ==========================================
-// 편지 저장 및 수정 — 관리자 전용
-// ==========================================
-
-$('letterForm').onsubmit = async e => {
-  e.preventDefault();
-
-  if (!isAdmin) {
-    $('letterStatus').textContent =
-      '관리자만 편지를 수정할 수 있어요.';
-    return;
-  }
-
-  const body = $('letterBody').value.trim();
-  const pin = $('letterPin').value.trim();
-  const recipient = $('letterRecipient').value.trim();
-
-  if (!body || !pin || !recipient) {
-    $('letterStatus').textContent =
-      '편지 내용, 이름, 수정 비밀번호를 입력해 주세요.';
-    return;
-  }
-
-  if (!/^[0-9]{4,12}$/.test(pin)) {
-    $('letterStatus').textContent =
-      '편지 수정 비밀번호는 숫자 4~12자리로 입력해 주세요.';
-    return;
-  }
-
-  const { data, error } = await db.rpc('save_letter', {
-    p_position: activeLetter,
-    p_recipient_name: recipient,
-    p_body: body,
-    p_pin: pin
-  });
-
-  if (error) {
-    $('letterStatus').textContent = error.message;
-    return;
-  }
-
-  if (data !== true) {
-    $('letterStatus').textContent =
-      '편지 저장에 실패했어요.';
-    return;
-  }
-
-  $('letterStatus').textContent = '편지를 저장했어요!';
-  await loadLetters();
-};
-
-// ==========================================
-// 창 닫기
-// ==========================================
-
-document.querySelectorAll('[data-close]').forEach(b => {
-  b.onclick = () => $(b.dataset.close).close();
 });
 
 // ==========================================
-// 업로드 안내 문구
+// DELETE MEDIA
 // ==========================================
 
-const uploadHint = document.querySelector(
-  '#uploadDialog .hint'
-);
+async function deleteMemory(id) {
+  if (!isAdmin) return;
 
-if (uploadHint) {
-  uploadHint.textContent =
-    '친구들과 함께 추억을 공유하고 관리할 수 있어요.';
+  const confirmed = confirm('이 기록을 삭제할까요?');
+
+  if (!confirmed) return;
+
+  const item = media.find((memory) => String(memory.id) === String(id));
+
+  if (!item) return;
+
+  try {
+    const { error: deleteError } = await db
+      .from('memories')
+      .delete()
+      .eq('id', id);
+
+    if (deleteError) throw deleteError;
+
+    if (item.storage_path) {
+      const { error: storageError } = await db.storage
+        .from('memories')
+        .remove([item.storage_path]);
+
+      if (storageError) {
+        console.error('Storage deletion error:', storageError);
+      }
+    }
+
+    await loadMedia();
+
+  } catch (error) {
+    console.error(error);
+    alert('삭제에 실패했습니다.');
+  }
 }
+
+// ==========================================
+// LETTERS
+// ==========================================
+
+async function loadLetters() {
+  const { data, error } = await db.rpc('get_accessible_letters');
+
+  if (error) {
+    console.error(error);
+    throw error;
+  }
+
+  letters = data || [];
+  renderLetters();
+}
+
+function renderLetters() {
+  if (!letterList) return;
+
+  letterList.innerHTML = letters.map((letter) => `
+    <button
+      type="button"
+      class="letter-card"
+      data-letter="${escapeHtml(letter.position)}"
+    >
+      <span class="letter-number">LETTER ${escapeHtml(letter.position)}</span>
+      <span>${escapeHtml(letter.recipient_name || '편지')}</span>
+    </button>
+  `).join('');
+
+  letterList.querySelectorAll('[data-letter]').forEach((button) => {
+    button.addEventListener('click', () => {
+      openLetter(Number(button.dataset.letter));
+    });
+  });
+}
+
+function openLetter(position) {
+  const letter = letters.find((item) => Number(item.position) === position);
+
+  if (!letter) return;
+
+  activeLetter = letter;
+
+  const friendMode = !isAdmin;
+
+  if (letterHeading) {
+    letterHeading.textContent = 'A LETTER FOR YOU';
+  }
+
+  if (letterBody) {
+    letterBody.value = letter.body || '';
+    letterBody.readOnly = friendMode;
+  }
+
+  if (letterRecipient) {
+    letterRecipient.value = letter.recipient_name || '';
+    letterRecipient.readOnly = friendMode;
+  }
+
+  if (letterPin) {
+    letterPin.value = '';
+    letterPin.hidden = friendMode;
+  }
+
+  const recipientLabel = document.querySelector(
+    'label[for="letterRecipient"]'
+  );
+
+  const pinLabel = document.querySelector(
+    'label[for="letterPin"]'
+  );
+
+  const saveButton = letterForm?.querySelector('[type="submit"]');
+
+  if (recipientLabel) recipientLabel.hidden = friendMode;
+  if (pinLabel) pinLabel.hidden = friendMode;
+  if (saveButton) saveButton.hidden = friendMode;
+
+  if (letterStatus) letterStatus.textContent = '';
+
+  letterDialog?.showModal();
+}
+
+// ==========================================
+// SAVE LETTER — ADMIN ONLY
+// ==========================================
+
+letterForm?.addEventListener('submit', async (event) => {
+  event.preventDefault();
+
+  if (!isAdmin || !activeLetter) return;
+
+  const recipient = letterRecipient?.value?.trim() || '';
+  const body = letterBody?.value?.trim() || '';
+  const pin = letterPin?.value?.trim() || '';
+
+  if (!recipient || !body || !/^\d{4,12}$/.test(pin)) {
+    letterStatus.textContent = '받는 사람, 편지 내용, 숫자 비밀번호를 확인해주세요.';
+    return;
+  }
+
+  const saveButton = letterForm.querySelector('[type="submit"]');
+
+  if (saveButton) saveButton.disabled = true;
+
+  letterStatus.textContent = '저장 중...';
+
+  try {
+    const { data, error } = await db.rpc('save_letter', {
+      p_position: activeLetter.position,
+      p_recipient_name: recipient,
+      p_body: body,
+      p_pin: pin
+    });
+
+    if (error) throw error;
+
+    if (data !== true) {
+      throw new Error('편지 저장 권한을 확인해주세요.');
+    }
+
+    letterStatus.textContent = '저장되었습니다.';
+
+    await loadLetters();
+
+    setTimeout(() => {
+      letterDialog?.close();
+    }, 500);
+
+  } catch (error) {
+    console.error(error);
+    letterStatus.textContent = '저장 실패: ' + (error.message || '오류가 발생했습니다.');
+  } finally {
+    if (saveButton) saveButton.disabled = false;
+  }
+});
+
+// ==========================================
+// DIALOG CLOSE
+// ==========================================
+
+document.querySelectorAll('[data-close]').forEach((button) => {
+  button.addEventListener('click', () => {
+    button.closest('dialog')?.close();
+  });
+});
+
+// ==========================================
+// INITIAL UI
+// ==========================================
+
+if (app) app.hidden = true;
+if (monthView) monthView.hidden = false;
+if (mediaView) mediaView.hidden = true;
+
+console.log('OUR 2026 archive ready.');
