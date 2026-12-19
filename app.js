@@ -1,7 +1,7 @@
 
 // ==========================================
 // OUR 2026 — Memory Archive
-// Personal PIN + Liquid Glass Edition
+// Personal 4-Digit PIN + Liquid Glass Edition
 // ==========================================
 
 const SUPABASE_URL = 'https://lmxawonklhpirubvcero.supabase.co';
@@ -92,7 +92,7 @@ setLockClock();
 setInterval(setLockClock, 30000);
 
 // ==========================================
-// 개인 PIN 입력
+// 개인 PIN 입력 — 4자리
 // ==========================================
 
 function requestMemberPin() {
@@ -112,13 +112,13 @@ function requestMemberPin() {
         </p>
 
         <div class="pin-dots">
-          ${Array.from({ length: 12 }, () =>
+          ${Array.from({ length: 4 }, () =>
             '<span class="pin-dot"></span>'
           ).join('')}
         </div>
 
         <p id="archivePinStatus" class="pin-status">
-          숫자 4~12자리를 입력해 주세요.
+          숫자 4자리를 입력해 주세요.
         </p>
 
         <div class="glass-keypad">
@@ -183,7 +183,7 @@ function requestMemberPin() {
     }
 
     async function verifyPin() {
-      if (checking || pin.length < 4 || pin.length > 12) {
+      if (checking || pin.length !== 4) {
         return;
       }
 
@@ -235,13 +235,13 @@ function requestMemberPin() {
         if (checking) return;
 
         if (key.dataset.number !== undefined) {
-          if (pin.length >= 12) return;
+          if (pin.length >= 4) return;
 
           pin += key.dataset.number;
           updateDots();
 
           status.textContent =
-            `${pin.length}자리 입력됨`;
+            `${pin.length}/4자리 입력됨`;
         }
 
         if (key.dataset.action === 'delete') {
@@ -674,7 +674,6 @@ async function openLetter(position, name) {
   $('letterPin').value = '';
   $('letterStatus').textContent = '';
 
-  // 친구는 읽기 전용
   $('letterBody').readOnly = !isAdmin;
   $('letterRecipient').readOnly = !isAdmin;
   $('letterPin').disabled = !isAdmin;
