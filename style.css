@@ -1,4 +1,11 @@
+
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Noto+Sans+KR:wght@300;400;500;600;700&display=swap');
+
+/* ==========================================
+   OUR 2026 — MEMORY ARCHIVE
+   Complete Style Sheet
+   Vintage Black + Liquid Glass
+========================================== */
 
 :root {
   --bg: #090b0d;
@@ -12,7 +19,8 @@
   box-sizing: border-box;
 }
 
-html, body {
+html,
+body {
   margin: 0;
   min-height: 100%;
   background: var(--bg);
@@ -20,19 +28,25 @@ html, body {
   font-family: 'Noto Sans KR', sans-serif;
 }
 
-button, input, textarea, select {
+button,
+input,
+textarea,
+select {
   font-family: inherit;
 }
 
 button {
   -webkit-tap-highlight-color: transparent;
+  cursor: pointer;
 }
 
 .hidden {
   display: none !important;
 }
 
-/* LOCK SCREEN */
+/* ==========================================
+   LOCK SCREEN
+========================================== */
 
 .lock-screen {
   position: fixed;
@@ -55,7 +69,12 @@ button {
   position: absolute;
   inset: 0;
   z-index: 1;
-  background: linear-gradient(180deg, #0005, transparent 45%, #0008);
+  background: linear-gradient(
+    180deg,
+    #0005,
+    transparent 45%,
+    #0008
+  );
 }
 
 .lock-top {
@@ -136,7 +155,9 @@ button {
   margin: 13px auto 0;
 }
 
-/* MAIN */
+/* ==========================================
+   MAIN APP
+========================================== */
 
 .app {
   max-width: 560px;
@@ -144,6 +165,10 @@ button {
   background: var(--bg);
   min-height: 100vh;
 }
+
+/* ==========================================
+   HERO
+========================================== */
 
 .hero {
   height: min(90svh, 790px);
@@ -162,7 +187,12 @@ button {
 .hero-overlay {
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, #0506078c, transparent 35%, #090b0d);
+  background: linear-gradient(
+    180deg,
+    #0506078c,
+    transparent 35%,
+    #090b0d
+  );
 }
 
 .hero-nav {
@@ -182,7 +212,8 @@ button {
   bottom: 75px;
 }
 
-.hero-copy p, .eyebrow {
+.hero-copy p,
+.eyebrow {
   font: 600 10px 'DM Sans';
   letter-spacing: .2em;
   color: #9da9b4;
@@ -201,13 +232,17 @@ button {
   color: #e0e0dc;
 }
 
-/* INTRO */
+/* ==========================================
+   INTRO
+========================================== */
 
 .intro {
   padding: 66px 27px 48px;
 }
 
-.intro h2, .section-heading h2, .letters-section h2 {
+.intro h2,
+.section-heading h2,
+.letters-section h2 {
   font-size: 29px;
   line-height: 1.35;
   letter-spacing: -.06em;
@@ -215,13 +250,16 @@ button {
   margin: 13px 0;
 }
 
-.intro p, .letter-intro {
+.intro p,
+.letter-intro {
   font-size: 13px;
   line-height: 1.8;
   color: var(--muted);
 }
 
-/* MONTHS */
+/* ==========================================
+   MONTH ARCHIVE
+========================================== */
 
 .archive-section {
   padding: 30px 20px 65px;
@@ -245,7 +283,6 @@ button {
   color: #c9d7e5;
   font-size: 12px;
   padding: 8px 0;
-  cursor: pointer;
 }
 
 .month-grid {
@@ -262,7 +299,11 @@ button {
   justify-content: center;
   border: 1px solid #343b40;
   border-radius: 9px;
-  background: linear-gradient(145deg, #191e21, #101416);
+  background: linear-gradient(
+    145deg,
+    #191e21,
+    #101416
+  );
   color: var(--text);
   font-size: 23px;
   cursor: pointer;
@@ -285,7 +326,9 @@ button {
   font-weight: 500;
 }
 
-/* MEDIA */
+/* ==========================================
+   MEDIA GRID
+========================================== */
 
 .media-grid {
   display: grid;
@@ -300,7 +343,14 @@ button {
   overflow: hidden;
 }
 
-.media-card img, .media-card video {
+.media-frame {
+  width: 100%;
+  overflow: hidden;
+  background: #080a0c;
+}
+
+.media-card img,
+.media-card video {
   width: 100%;
   aspect-ratio: 1 / 1.15;
   object-fit: cover;
@@ -308,32 +358,38 @@ button {
   background: #080a0c;
 }
 
-.media-meta {
+.media-info {
   padding: 10px 11px 12px;
 }
 
-.media-meta p {
+.media-info p {
   margin: 0 0 6px;
   font-size: 12px;
   line-height: 1.5;
   overflow-wrap: anywhere;
 }
 
-.media-meta small {
+.media-info span {
   color: #879197;
   font-size: 10px;
 }
 
 .delete-media {
-  position: absolute;
-  right: 8px;
-  top: 8px;
+  margin-top: 9px;
   border: 0;
   border-radius: 30px;
-  background: #0009;
+  background: #30383e;
   color: white;
-  padding: 6px 9px;
+  padding: 7px 12px;
   font-size: 10px;
+}
+
+.media-unavailable {
+  min-height: 150px;
+  display: grid;
+  place-items: center;
+  color: #879197;
+  font-size: 11px;
 }
 
 .empty-state {
@@ -345,7 +401,9 @@ button {
   line-height: 2;
 }
 
-/* LETTER LIST */
+/* ==========================================
+   LETTER LIST
+========================================== */
 
 .letters-section {
   padding: 60px 25px 75px;
@@ -362,6 +420,7 @@ button {
   border-top: 1px solid #ffffff20;
 }
 
+.letter-card,
 .letter-item {
   width: 100%;
   display: flex;
@@ -377,11 +436,15 @@ button {
   cursor: pointer;
 }
 
-.letter-item span:last-child {
+.letter-number {
   color: #9ba5aa;
+  font: 600 10px 'DM Sans';
+  letter-spacing: .13em;
 }
 
-/* FOOTER */
+/* ==========================================
+   FOOTER
+========================================== */
 
 footer {
   text-align: center;
@@ -399,7 +462,9 @@ footer p {
   margin: 12px 0 20px;
 }
 
-/* GENERAL MODALS */
+/* ==========================================
+   GENERAL MODALS
+========================================== */
 
 .modal {
   width: min(92%, 480px);
@@ -437,7 +502,9 @@ footer p {
   color: #cbd0d1;
 }
 
-.modal input, .modal textarea, .modal select {
+.modal input,
+.modal textarea,
+.modal select {
   width: 100%;
   background: #080c0f;
   color: #f5f5f5;
@@ -474,7 +541,8 @@ footer p {
   opacity: .5;
 }
 
-.hint, .status {
+.hint,
+.status {
   font-size: 11px;
   line-height: 1.6;
   color: #94a0a6;
@@ -485,29 +553,34 @@ footer p {
   color: #b9d5ee;
 }
 
-/* PIN MODAL */
+/* ==========================================
+   LIQUID GLASS PERSONAL PIN DIALOG
+   Matches app.js #memberPinDialog
+========================================== */
 
-.archive-pin-modal {
+#memberPinDialog {
   width: min(88%, 370px);
   max-width: 370px;
   max-height: 92svh;
+  max-height: 92dvh;
   overflow-y: auto;
   padding: 0;
   border: 1px solid #ffffff35;
   border-radius: 30px;
   color: white;
-  background: rgba(18,20,25,.94);
+  background: rgba(18, 20, 25, .94);
   backdrop-filter: blur(24px);
   -webkit-backdrop-filter: blur(24px);
   box-shadow: 0 25px 70px #0009;
 }
 
-.archive-pin-modal::backdrop {
+#memberPinDialog::backdrop {
   background: #000b;
   backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
 }
 
-.glass-pin-content {
+#memberPinDialog .pin-content {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -515,56 +588,49 @@ footer p {
   text-align: center;
 }
 
-.pin-top-icon {
-  width: 43px;
-  height: 43px;
-  display: grid;
-  place-items: center;
-  margin-bottom: 18px;
-  border: 1px solid #ffffff40;
-  border-radius: 50%;
-  background: #ffffff12;
-  font-size: 19px;
-}
-
-.glass-pin-content .eyebrow {
+#memberPinDialog .eyebrow {
   margin: 0 0 10px;
   font-size: 9px;
   letter-spacing: .24em;
   color: #b8c4d0;
 }
 
-.glass-pin-content h2 {
+#memberPinDialog h2 {
   margin: 0;
   font-size: 25px;
   font-weight: 500;
 }
 
-.pin-description {
+#memberPinDialog .pin-description {
   margin: 10px 0 23px;
   color: #c2cbd3;
   font-size: 12px;
   line-height: 1.6;
 }
 
-/* FOUR PIN DOTS */
+/* PIN DOTS */
 
-.pin-dots {
+#memberPinDialog .pin-dots {
   display: flex;
   justify-content: center;
   align-items: center;
   gap: 15px;
-  margin: 3px 0 10px;
+  width: 100%;
+  margin: 3px 0 20px;
 }
 
-.pin-dot {
+#memberPinDialog .pin-dots span {
   display: block;
-  flex: 0 0 11px;
+  box-sizing: border-box;
   width: 11px;
   height: 11px;
   min-width: 11px;
   min-height: 11px;
+  max-width: 11px;
+  max-height: 11px;
   padding: 0;
+  margin: 0;
+  flex: 0 0 11px;
   border: 1px solid #ffffffa0;
   border-radius: 50%;
   background: transparent;
@@ -573,25 +639,15 @@ footer p {
   -webkit-appearance: none;
 }
 
-.pin-dot.filled {
+#memberPinDialog .pin-dots span.active {
   background: #fff;
   border-color: #fff;
-  transform: scale(1.08);
   box-shadow: 0 0 8px #ffffff70;
-}
-
-.pin-status {
-  min-height: 19px;
-  margin: 7px 0 17px;
-  color: #d0d8df;
-  font-size: 10px;
-  line-height: 1.6;
-  overflow-wrap: anywhere;
 }
 
 /* KEYPAD */
 
-.glass-keypad {
+#memberPinDialog .pin-keypad {
   width: 100%;
   max-width: 270px;
   display: grid;
@@ -600,57 +656,50 @@ footer p {
   margin: 0 auto;
 }
 
-.glass-key {
+#memberPinDialog .pin-keypad button {
   position: relative;
   width: 100%;
-  aspect-ratio: 1;
   max-width: 74px;
+  aspect-ratio: 1;
   justify-self: center;
   display: grid;
   place-items: center;
+  padding: 0;
   border: 1px solid #ffffff40;
   border-radius: 50%;
   color: white;
   font-family: 'DM Sans', sans-serif;
-  font-size: 25px;
+  font-size: 23px;
   background: #ffffff12;
-  box-shadow: inset 0 1px 2px #ffffff20, 0 5px 15px #0005;
+  box-shadow:
+    inset 0 1px 2px #ffffff20,
+    0 5px 15px #0005;
   cursor: pointer;
   appearance: none;
   -webkit-appearance: none;
 }
 
-.glass-key:active {
+#memberPinDialog .pin-keypad button:active {
   transform: scale(.94);
   background: #ffffff30;
 }
 
-.glass-key:disabled {
+#memberPinDialog .pin-keypad button:disabled {
   opacity: .4;
 }
 
-.glass-key.keypad-empty {
-  visibility: hidden;
+#memberPinDialog .pin-error {
+  min-height: 19px;
+  margin: 15px 0 0;
+  color: #d0d8df;
+  font-size: 11px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
 }
 
-.glass-key.keypad-delete {
-  font-family: 'Noto Sans KR', sans-serif;
-  font-size: 21px;
-  background: #ffffff09;
-}
-
-.pin-cancel {
-  margin-top: 22px;
-  padding: 10px 22px;
-  border: 1px solid #ffffff30;
-  border-radius: 30px;
-  background: #ffffff0d;
-  color: #ddd;
-  font-size: 12px;
-  cursor: pointer;
-}
-
-/* LETTER READING / EDITING */
+/* ==========================================
+   LETTER READING / EDITING
+========================================== */
 
 #letterDialog {
   width: min(94vw, 540px);
@@ -721,7 +770,9 @@ footer p {
   max-width: 100%;
 }
 
-/* MOBILE */
+/* ==========================================
+   MOBILE
+========================================== */
 
 @media (max-width: 480px) {
   .month-grid {
@@ -731,6 +782,19 @@ footer p {
   .month-tile {
     font-size: 21px;
     border-radius: 8px;
+  }
+
+  #memberPinDialog .pin-content {
+    padding: 25px 18px 21px;
+  }
+
+  #memberPinDialog .pin-keypad {
+    max-width: 250px;
+    gap: 9px;
+  }
+
+  #memberPinDialog .pin-keypad button {
+    max-width: 70px;
   }
 
   #letterDialog {
@@ -756,22 +820,11 @@ footer p {
     min-height: 240px;
     max-height: 52dvh;
   }
-
-  .glass-pin-content {
-    padding: 25px 18px 21px;
-  }
-
-  .glass-keypad {
-    max-width: 250px;
-    gap: 9px;
-  }
-
-  .glass-key {
-    max-width: 70px;
-  }
 }
 
-/* TABLET / DESKTOP */
+/* ==========================================
+   TABLET / DESKTOP
+========================================== */
 
 @media (min-width: 600px) {
   body {
@@ -789,35 +842,3 @@ footer p {
     box-shadow: 0 0 70px #000;
   }
 }
-.pin-dots {
-  display: flex !important;
-  justify-content: center !important;
-  align-items: center !important;
-  gap: 15px !important;
-  width: 100% !important;
-  margin: 25px auto !important;
-}
-
-.pin-dots span {
-  display: block !important;
-  box-sizing: border-box !important;
-  width: 11px !important;
-  height: 11px !important;
-  min-width: 11px !important;
-  min-height: 11px !important;
-  max-width: 11px !important;
-  max-height: 11px !important;
-  padding: 0 !important;
-  border: 1px solid rgba(255,255,255,0.8) !important;
-  border-radius: 50% !important;
-  background: transparent !important;
-  box-shadow: none !important;
-  flex: 0 0 11px !important;
-}
-
-.pin-dots span.active {
-  background: #ffffff !important;
-  border-color: #ffffff !important;
-}
-
-
