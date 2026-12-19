@@ -1,4 +1,3 @@
-
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Noto+Sans+KR:wght@300;400;500;600;700&display=swap');
 
 :root {
@@ -7,31 +6,21 @@
   --line: #293036;
   --text: #f3f1eb;
   --muted: #a4aaa9;
-  --blue: #2874df;
-  --serif: Georgia, 'Times New Roman', serif;
 }
 
 * {
   box-sizing: border-box;
 }
 
-html {
-  background: var(--bg);
-  scroll-behavior: smooth;
-}
-
-body {
+html, body {
   margin: 0;
+  min-height: 100%;
   background: var(--bg);
   color: var(--text);
   font-family: 'Noto Sans KR', sans-serif;
-  font-weight: 400;
 }
 
-button,
-input,
-textarea,
-select {
+button, input, textarea, select {
   font-family: inherit;
 }
 
@@ -43,9 +32,7 @@ button {
   display: none !important;
 }
 
-/* ==========================================
-   LOCK SCREEN
-   ========================================== */
+/* LOCK SCREEN */
 
 .lock-screen {
   position: fixed;
@@ -68,13 +55,7 @@ button {
   position: absolute;
   inset: 0;
   z-index: 1;
-  background: linear-gradient(
-    180deg,
-    rgba(0,0,0,.30),
-    transparent 35%,
-    rgba(0,0,0,.08) 60%,
-    rgba(0,0,0,.48)
-  );
+  background: linear-gradient(180deg, #0005, transparent 45%, #0008);
 }
 
 .lock-top {
@@ -88,14 +69,12 @@ button {
 
 .lock-top div:first-child {
   font-size: 16px;
-  letter-spacing: .04em;
 }
 
 .lock-top div:last-child {
   font-size: clamp(64px, 19vw, 92px);
   font-weight: 300;
   letter-spacing: -.07em;
-  line-height: 1.18;
 }
 
 .notification {
@@ -104,15 +83,13 @@ button {
   top: 70%;
   left: 5%;
   width: 90%;
-  text-align: left;
-  border: 1px solid rgba(255,255,255,.25);
+  padding: 15px 17px;
+  border: 1px solid #ffffff40;
   border-radius: 19px;
-  padding: 15px 17px 18px;
-  background: rgba(35,39,42,.72);
+  background: #23272abc;
   color: white;
-  backdrop-filter: blur(22px);
-  -webkit-backdrop-filter: blur(22px);
-  box-shadow: 0 12px 40px #0005;
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
 }
 
 .noti-head {
@@ -129,7 +106,6 @@ button {
 
 .noti-head small {
   margin-left: auto;
-  color: #ccc;
 }
 
 .noti-title {
@@ -141,7 +117,6 @@ button {
 .noti-copy {
   font-size: 14px;
   line-height: 1.55;
-  color: #f2f2f2;
 }
 
 .lock-bottom {
@@ -151,20 +126,17 @@ button {
   width: 100%;
   text-align: center;
   font-size: 11px;
-  color: #eee;
 }
 
 .home-indicator {
   width: 108px;
   height: 4px;
   border-radius: 8px;
-  background: #fff;
+  background: white;
   margin: 13px auto 0;
 }
 
-/* ==========================================
-   MAIN APP
-   ========================================== */
+/* MAIN */
 
 .app {
   max-width: 560px;
@@ -185,18 +157,12 @@ button {
   inset: 0;
   background: url('assets/team-photo.jpg') center 44%/cover;
   filter: brightness(.63) saturate(.8);
-  transform: scale(1.02);
 }
 
 .hero-overlay {
   position: absolute;
   inset: 0;
-  background: linear-gradient(
-    180deg,
-    #0506078c 0%,
-    transparent 35%,
-    #090b0d 100%
-  );
+  background: linear-gradient(180deg, #0506078c, transparent 35%, #090b0d);
 }
 
 .hero-nav {
@@ -208,7 +174,6 @@ button {
   justify-content: space-between;
   font: 600 10px 'DM Sans';
   letter-spacing: .16em;
-  color: #eee;
 }
 
 .hero-copy {
@@ -217,8 +182,7 @@ button {
   bottom: 75px;
 }
 
-.hero-copy p,
-.eyebrow {
+.hero-copy p, .eyebrow {
   font: 600 10px 'DM Sans';
   letter-spacing: .2em;
   color: #9da9b4;
@@ -235,20 +199,15 @@ button {
 .hero-copy > span {
   font-size: 13px;
   color: #e0e0dc;
-  letter-spacing: .05em;
 }
 
-/* ==========================================
-   INTRO
-   ========================================== */
+/* INTRO */
 
 .intro {
   padding: 66px 27px 48px;
 }
 
-.intro h2,
-.section-heading h2,
-.letters-section h2 {
+.intro h2, .section-heading h2, .letters-section h2 {
   font-size: 29px;
   line-height: 1.35;
   letter-spacing: -.06em;
@@ -256,16 +215,13 @@ button {
   margin: 13px 0;
 }
 
-.intro p,
-.letter-intro {
+.intro p, .letter-intro {
   font-size: 13px;
   line-height: 1.8;
   color: var(--muted);
 }
 
-/* ==========================================
-   MONTHLY ARCHIVE
-   ========================================== */
+/* MONTHS */
 
 .archive-section {
   padding: 30px 20px 65px;
@@ -287,16 +243,10 @@ button {
   border: 0;
   background: none;
   color: #c9d7e5;
-  font: 500 12px 'Noto Sans KR';
+  font-size: 12px;
   padding: 8px 0;
   cursor: pointer;
 }
-
-.text-button:active {
-  opacity: .65;
-}
-
-/* 월별 정사각형 타일 */
 
 .month-grid {
   display: grid;
@@ -305,64 +255,37 @@ button {
 }
 
 .month-tile {
-  aspect-ratio: 1 / 1;
+  aspect-ratio: 1;
   min-width: 0;
   display: flex;
   align-items: center;
   justify-content: center;
-
   border: 1px solid #343b40;
   border-radius: 9px;
-
-  background: linear-gradient(
-    145deg,
-    #191e21,
-    #101416
-  );
-
-  color: #f3f1eb;
-  font: 400 23px 'Noto Sans KR';
-  letter-spacing: -.06em;
-
+  background: linear-gradient(145deg, #191e21, #101416);
+  color: var(--text);
+  font-size: 23px;
   cursor: pointer;
-
-  transition:
-    background .2s ease,
-    border-color .2s ease,
-    transform .2s ease;
-
-  -webkit-tap-highlight-color: transparent;
 }
 
 .month-tile:active {
-  transform: scale(.96);
-  background: #252c30;
+  transform: scale(.97);
 }
-
-.month-tile:focus-visible {
-  outline: 2px solid #aebbc5;
-  outline-offset: 3px;
-}
-
-/* 월 선택 후 상단 */
 
 .month-toolbar {
   display: flex;
   justify-content: space-between;
   align-items: center;
   min-height: 42px;
-  margin: 0 2px 18px;
+  margin-bottom: 18px;
 }
 
 #selectedMonthLabel {
   font-size: 18px;
   font-weight: 500;
-  color: #f3f1eb;
 }
 
-/* ==========================================
-   MEDIA GRID
-   ========================================== */
+/* MEDIA */
 
 .media-grid {
   display: grid;
@@ -375,11 +298,9 @@ button {
   background: #14191d;
   border-radius: 10px;
   overflow: hidden;
-  min-width: 0;
 }
 
-.media-card img,
-.media-card video {
+.media-card img, .media-card video {
   width: 100%;
   aspect-ratio: 1 / 1.15;
   object-fit: cover;
@@ -395,7 +316,7 @@ button {
   margin: 0 0 6px;
   font-size: 12px;
   line-height: 1.5;
-  word-break: break-word;
+  overflow-wrap: anywhere;
 }
 
 .media-meta small {
@@ -413,7 +334,6 @@ button {
   color: white;
   padding: 6px 9px;
   font-size: 10px;
-  cursor: pointer;
 }
 
 .empty-state {
@@ -425,9 +345,7 @@ button {
   line-height: 2;
 }
 
-/* ==========================================
-   LETTERS
-   ========================================== */
+/* LETTER LIST */
 
 .letters-section {
   padding: 60px 25px 75px;
@@ -455,7 +373,7 @@ button {
   border-bottom: 1px solid #ffffff20;
   color: #eee;
   padding: 18px 2px;
-  font: 14px 'Noto Sans KR';
+  font-size: 14px;
   cursor: pointer;
 }
 
@@ -463,9 +381,7 @@ button {
   color: #9ba5aa;
 }
 
-/* ==========================================
-   FOOTER
-   ========================================== */
+/* FOOTER */
 
 footer {
   text-align: center;
@@ -483,14 +399,12 @@ footer p {
   margin: 12px 0 20px;
 }
 
-/* ==========================================
-   MODAL
-   ========================================== */
+/* GENERAL MODALS */
 
 .modal {
   width: min(92%, 480px);
   max-height: 88svh;
-  overflow: auto;
+  overflow-y: auto;
   border: 1px solid #39434a;
   border-radius: 16px;
   background: #11171b;
@@ -501,7 +415,6 @@ footer p {
 .modal::backdrop {
   background: #000b;
   backdrop-filter: blur(5px);
-  -webkit-backdrop-filter: blur(5px);
 }
 
 .modal form {
@@ -524,25 +437,19 @@ footer p {
   color: #cbd0d1;
 }
 
-.modal input,
-.modal textarea,
-.modal select {
+.modal input, .modal textarea, .modal select {
   width: 100%;
   background: #080c0f;
   color: #f5f5f5;
   border: 1px solid #303a40;
   border-radius: 8px;
   padding: 12px;
-  font: 13px 'Noto Sans KR';
-}
-
-.modal input[type=file] {
-  font-size: 11px;
+  font-size: 13px;
 }
 
 .modal textarea {
   resize: vertical;
-  line-height: 1.7;
+  line-height: 1.8;
 }
 
 .modal-close {
@@ -551,7 +458,6 @@ footer p {
   border: 0;
   color: #ddd;
   font-size: 26px;
-  cursor: pointer;
 }
 
 .primary-button {
@@ -560,17 +466,15 @@ footer p {
   background: #e7edf2;
   color: #111;
   padding: 14px;
-  font: 600 13px 'Noto Sans KR';
-  cursor: pointer;
+  font-size: 13px;
+  font-weight: 600;
 }
 
 .primary-button:disabled {
   opacity: .5;
-  cursor: not-allowed;
 }
 
-.hint,
-.status {
+.hint, .status {
   font-size: 11px;
   line-height: 1.6;
   color: #94a0a6;
@@ -581,40 +485,26 @@ footer p {
   color: #b9d5ee;
 }
 
-/* ==========================================
-   LIQUID GLASS PIN KEYPAD
-   ========================================== */
+/* PIN MODAL */
 
 .archive-pin-modal {
   width: min(88%, 370px);
   max-width: 370px;
   max-height: 92svh;
-  overflow: auto;
+  overflow-y: auto;
   padding: 0;
-  border: 1px solid rgba(255,255,255,.2);
-  border-radius: 34px;
-  color: #fff;
-
-  background:
-    radial-gradient(
-      circle at 50% 0%,
-      rgba(255,255,255,.16),
-      transparent 42%
-    ),
-    rgba(18,20,25,.82);
-
-  backdrop-filter: blur(35px) saturate(170%);
-  -webkit-backdrop-filter: blur(35px) saturate(170%);
-
-  box-shadow:
-    0 30px 90px rgba(0,0,0,.65),
-    inset 0 1px 1px rgba(255,255,255,.16);
+  border: 1px solid #ffffff35;
+  border-radius: 30px;
+  color: white;
+  background: rgba(18,20,25,.94);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  box-shadow: 0 25px 70px #0009;
 }
 
 .archive-pin-modal::backdrop {
-  background: rgba(0,0,0,.72);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
+  background: #000b;
+  backdrop-filter: blur(8px);
 }
 
 .glass-pin-content {
@@ -631,88 +521,79 @@ footer p {
   display: grid;
   place-items: center;
   margin-bottom: 18px;
-  border: 1px solid rgba(255,255,255,.28);
+  border: 1px solid #ffffff40;
   border-radius: 50%;
-
-  background: linear-gradient(
-    145deg,
-    rgba(255,255,255,.25),
-    rgba(255,255,255,.04)
-  );
-
-  color: rgba(255,255,255,.95);
+  background: #ffffff12;
   font-size: 19px;
-
-  box-shadow:
-    inset 0 1px 2px rgba(255,255,255,.3),
-    0 5px 18px rgba(0,0,0,.2);
 }
 
 .glass-pin-content .eyebrow {
   margin: 0 0 10px;
-  color: rgba(220,230,240,.7);
   font-size: 9px;
   letter-spacing: .24em;
+  color: #b8c4d0;
 }
 
 .glass-pin-content h2 {
   margin: 0;
   font-size: 25px;
   font-weight: 500;
-  letter-spacing: -.04em;
 }
 
 .pin-description {
   margin: 10px 0 23px;
-  color: rgba(235,239,244,.68);
+  color: #c2cbd3;
   font-size: 12px;
   line-height: 1.6;
 }
 
+/* FOUR PIN DOTS */
+
 .pin-dots {
   display: flex;
   justify-content: center;
-  gap: 13px;
+  align-items: center;
+  gap: 15px;
   margin: 3px 0 10px;
 }
 
 .pin-dot {
-  width: 10px;
-  height: 10px;
-  border: 1px solid rgba(255,255,255,.55);
+  display: block;
+  flex: 0 0 11px;
+  width: 11px;
+  height: 11px;
+  min-width: 11px;
+  min-height: 11px;
+  padding: 0;
+  border: 1px solid #ffffffa0;
   border-radius: 50%;
-  background: rgba(255,255,255,.08);
-
-  box-shadow:
-    inset 0 1px 3px rgba(0,0,0,.2);
-
-  transition:
-    background .18s ease,
-    transform .18s ease,
-    box-shadow .18s ease;
+  background: transparent;
+  box-shadow: none;
+  appearance: none;
+  -webkit-appearance: none;
 }
 
 .pin-dot.filled {
   background: #fff;
-  transform: scale(1.12);
-
-  box-shadow:
-    0 0 12px rgba(255,255,255,.65),
-    inset 0 1px 2px rgba(255,255,255,.8);
+  border-color: #fff;
+  transform: scale(1.08);
+  box-shadow: 0 0 8px #ffffff70;
 }
 
 .pin-status {
   min-height: 19px;
   margin: 7px 0 17px;
-  color: rgba(220,230,240,.72);
+  color: #d0d8df;
   font-size: 10px;
   line-height: 1.6;
   overflow-wrap: anywhere;
 }
 
+/* KEYPAD */
+
 .glass-keypad {
   width: 100%;
-  max-width: 285px;
+  max-width: 270px;
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 12px;
@@ -723,69 +604,29 @@ footer p {
   position: relative;
   width: 100%;
   aspect-ratio: 1;
-  max-width: 78px;
+  max-width: 74px;
   justify-self: center;
-
   display: grid;
   place-items: center;
-
-  border: 1px solid rgba(255,255,255,.25);
+  border: 1px solid #ffffff40;
   border-radius: 50%;
-
-  color: #fff;
+  color: white;
   font-family: 'DM Sans', sans-serif;
   font-size: 25px;
-  font-weight: 400;
-
-  background:
-    radial-gradient(
-      circle at 32% 20%,
-      rgba(255,255,255,.32),
-      rgba(255,255,255,.09) 48%,
-      rgba(255,255,255,.035) 75%
-    );
-
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-
-  box-shadow:
-    inset 0 1px 2px rgba(255,255,255,.28),
-    inset 0 -5px 12px rgba(0,0,0,.12),
-    0 7px 20px rgba(0,0,0,.2);
-
+  background: #ffffff12;
+  box-shadow: inset 0 1px 2px #ffffff20, 0 5px 15px #0005;
   cursor: pointer;
-
-  transition:
-    transform .13s ease,
-    background .13s ease,
-    box-shadow .13s ease;
-}
-
-.glass-key::after {
-  content: '';
-  position: absolute;
-  top: 9px;
-  left: 19px;
-  width: 24px;
-  height: 8px;
-  border-radius: 50%;
-  background: rgba(255,255,255,.13);
-  filter: blur(5px);
-  pointer-events: none;
+  appearance: none;
+  -webkit-appearance: none;
 }
 
 .glass-key:active {
-  transform: scale(.91);
-  background: rgba(255,255,255,.28);
-
-  box-shadow:
-    inset 0 2px 8px rgba(0,0,0,.18),
-    0 2px 8px rgba(0,0,0,.15);
+  transform: scale(.94);
+  background: #ffffff30;
 }
 
 .glass-key:disabled {
   opacity: .4;
-  cursor: default;
 }
 
 .glass-key.keypad-empty {
@@ -794,80 +635,93 @@ footer p {
 
 .glass-key.keypad-delete {
   font-family: 'Noto Sans KR', sans-serif;
-  font-size: 23px;
-  background: rgba(255,255,255,.055);
-  border-color: rgba(255,255,255,.14);
+  font-size: 21px;
+  background: #ffffff09;
 }
 
 .pin-cancel {
   margin-top: 22px;
   padding: 10px 22px;
-  border: 1px solid rgba(255,255,255,.14);
+  border: 1px solid #ffffff30;
   border-radius: 30px;
-  background: rgba(255,255,255,.055);
-  color: rgba(255,255,255,.72);
-  font: 12px 'Noto Sans KR', sans-serif;
+  background: #ffffff0d;
+  color: #ddd;
+  font-size: 12px;
   cursor: pointer;
 }
 
-.pin-cancel:active {
-  background: rgba(255,255,255,.16);
-}
-
-.pin-cancel:disabled {
-  opacity: .4;
-  cursor: default;
-}
-
-/* ==========================================
-   LETTER — WIDE READING MODE
-   ========================================== */
+/* LETTER READING / EDITING */
 
 #letterDialog {
   width: min(94vw, 540px);
   max-width: 540px;
-  max-height: 92dvh;
-  padding: 28px 24px;
+  max-height: 88vh;
+  max-height: 88dvh;
+  padding: 24px 20px;
   overflow-y: auto;
-  border-radius: 22px;
+  overflow-x: hidden;
+  border-radius: 20px;
+  border: 1px solid #39434a;
+  background: #11171b;
+  color: #f4f3ef;
 }
 
 #letterDialog form {
   width: 100%;
   display: flex;
   flex-direction: column;
-  gap: 17px;
+  gap: 14px;
 }
 
 #letterDialog #letterHeading {
-  font-size: 27px;
+  font-size: 25px;
   line-height: 1.5;
   margin: 0 0 8px;
+  overflow-wrap: anywhere;
 }
 
 #letterDialog #letterBody {
+  display: block;
   width: 100%;
-  min-height: 480px;
-  padding: 25px 22px;
+  min-width: 0;
+  min-height: 240px;
+  height: auto;
+  max-height: none;
+  padding: 19px 16px;
   box-sizing: border-box;
-  font-size: 15px;
-  line-height: 2.1;
-  letter-spacing: .015em;
-  border-radius: 14px;
+  font-family: 'Noto Sans KR', sans-serif;
+  font-size: 14px;
+  line-height: 1.9;
+  letter-spacing: 0;
+  border-radius: 12px;
+  border: 1px solid #303a40;
+  background: #080c0f;
+  color: #f5f5f5;
   white-space: pre-wrap;
-  overflow-wrap: break-word;
+  overflow-wrap: anywhere;
+  word-break: normal;
 }
 
 #letterDialog #letterBody:read-only {
-  height: 62dvh;
-  min-height: 480px;
-  max-height: 680px;
+  height: auto;
+  min-height: 260px;
+  max-height: 55dvh;
+  overflow-y: auto;
   resize: none;
+  color: #e8e8e4;
+  background: #0c1114;
 }
 
-/* ==========================================
-   MOBILE
-   ========================================== */
+#letterDialog input {
+  width: 100%;
+  min-width: 0;
+}
+
+#letterDialog button {
+  max-width: 100%;
+}
+
+/* MOBILE */
 
 @media (max-width: 480px) {
   .month-grid {
@@ -882,26 +736,25 @@ footer p {
   #letterDialog {
     width: 94vw;
     max-width: none;
-    max-height: 92dvh;
-    padding: 25px 18px;
-    border-radius: 20px;
+    max-height: 88dvh;
+    padding: 22px 16px;
+    border-radius: 18px;
   }
 
   #letterDialog #letterHeading {
-    font-size: 25px;
+    font-size: 23px;
   }
 
   #letterDialog #letterBody {
-    min-height: 500px;
-    padding: 22px 17px;
+    min-height: 220px;
+    padding: 17px 14px;
     font-size: 14px;
-    line-height: 2.15;
+    line-height: 1.9;
   }
 
   #letterDialog #letterBody:read-only {
-    height: 65dvh;
-    min-height: 500px;
-    max-height: 700px;
+    min-height: 240px;
+    max-height: 52dvh;
   }
 
   .glass-pin-content {
@@ -909,18 +762,16 @@ footer p {
   }
 
   .glass-keypad {
-    max-width: 255px;
+    max-width: 250px;
     gap: 9px;
   }
 
   .glass-key {
-    max-width: 72px;
+    max-width: 70px;
   }
 }
 
-/* ==========================================
-   TABLET / DESKTOP
-   ========================================== */
+/* TABLET / DESKTOP */
 
 @media (min-width: 600px) {
   body {
