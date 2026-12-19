@@ -56,12 +56,12 @@ const heroSubtitle = document.querySelector('.hero-copy>span');
 
 if (heroTitle) {
   heroTitle.innerHTML =
-    escapeHtml(currentMember.name) + '<br>2026';
+    'OUR<br>2026';
 }
 
 if (heroSubtitle) {
   heroSubtitle.textContent =
-    currentMember.name + '와 함께한 순간들';
+    '체육국과 함께한 순간들';
 }
 
 // ==========================================
