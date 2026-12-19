@@ -1,7 +1,8 @@
 
 // ==========================================
-// OUR 2026 — Memory Archive
-// Monthly Archive + Personal Letter PIN
+// OUR 2026 — MEMORY ARCHIVE
+// Complete App Script
+// Monthly Archive + Personal PIN
 // ==========================================
 
 const SUPABASE_URL = 'https://lmxawonklhpirubvcero.supabase.co';
@@ -13,19 +14,8 @@ const db = window.supabase.createClient(
 );
 
 // ==========================================
-// STATE
+// MEMBERS
 // ==========================================
-
-let userId = null;
-let media = [];
-let letters = [];
-
-let activeMonth = null;
-let activeLetter = null;
-let activeMemberKey = null;
-let isAdmin = false;
-
-const MONTHS = [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
 
 const MEMBERS = {
   jimin: { name: '지민', role: 'admin' },
@@ -36,8 +26,10 @@ const MEMBERS = {
   uhyeok: { name: '우혁', role: 'friend', position: 5 }
 };
 
+const MONTHS = [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
+
 const params = new URLSearchParams(location.search);
-activeMemberKey = params.get('to') || 'jimin';
+let activeMemberKey = params.get('to') || 'jimin';
 
 if (!MEMBERS[activeMemberKey]) {
   activeMemberKey = 'jimin';
@@ -46,42 +38,72 @@ if (!MEMBERS[activeMemberKey]) {
 const currentMember = MEMBERS[activeMemberKey];
 
 // ==========================================
+// STATE
+// ==========================================
+
+let userId = null;
+let isAdmin = false;
+let activeMonth = null;
+let activeLetter = null;
+
+let media = [];
+let letters = [];
+
+// ==========================================
 // ELEMENTS
 // ==========================================
 
 const $ = (selector) => document.querySelector(selector);
 
-const lockScreen = $('#lockScreen');
-const app = $('#app');
+const elements = {
+  lockScreen: $('#lockScreen'),
+  app: $('#app'),
+  openArchive: $('#openArchive'),
 
-const monthView = $('#monthView');
-const monthGrid = $('#monthGrid');
+  lockTime: $('#lockTime'),
+  lockDate: $('#lockDate'),
 
-const mediaView = $('#mediaView');
-const mediaGrid = $('#mediaGrid');
-const selectedMonthLabel = $('#selectedMonthLabel');
-const backToMonths = $('#backToMonths');
+  monthView: $('#monthView'),
+  monthGrid: $('#monthGrid'),
+  mediaView: $('#mediaView'),
+  mediaGrid: $('#mediaGrid'),
+  selectedMonthLabel: $('#selectedMonthLabel'),
+  backToMonths: $('#backToMonths'),
 
-const showUpload = $('#showUpload');
-const uploadDialog = $('#uploadDialog');
-const uploadForm = $('#uploadForm');
-const mediaMonth = $('#mediaMonth');
-const mediaFile = $('#mediaFile');
-const mediaCaption = $('#mediaCaption');
-const uploadStatus = $('#uploadStatus');
+  showUpload: $('#showUpload'),
+  uploadDialog: $('#uploadDialog'),
+  uploadForm: $('#uploadForm'),
+  mediaMonth: $('#mediaMonth'),
+  mediaFile: $('#mediaFile'),
+  mediaCaption: $('#mediaCaption'),
+  uploadStatus: $('#uploadStatus'),
 
-const letterList = $('#letterList');
-const letterHeading = $('#letterHeading');
-const letterBody = $('#letterBody');
-const letterRecipient = $('#letterRecipient');
-const letterPin = $('#letterPin');
-const letterStatus = $('#letterStatus');
-const letterForm = $('#letterForm');
-const letterDialog = $('#letterDialog');
+  letterList: $('#letterList'),
+  letterDialog: $('#letterDialog'),
+  letterForm: $('#letterForm'),
+  letterHeading: $('#letterHeading'),
+  letterRecipient: $('#letterRecipient'),
+  letterBody: $('#letterBody'),
+  letterPin: $('#letterPin'),
+  letterStatus: $('#letterStatus'),
+
+  backToLock: $('#backToLock')
+};
 
 // ==========================================
-// UTILITIES
+// SAFE UTILITIES
 // ==========================================
+
+function setVisible(element, visible) {
+  if (!element) return;
+
+  element.classList.toggle('hidden', !visible);
+  element.hidden = !visible;
+}
+
+function setText(element, value) {
+  if (element) element.textContent = value;
+}
 
 function escapeHtml(value = '') {
   return String(value).replace(/[&<>"']/g, (char) => ({
@@ -104,7 +126,7 @@ function formatDate(value) {
 }
 
 function getMemoryMonth(item) {
-  if (item.memory_month != null) {
+  if (item.memory_month !== null && item.memory_month !== undefined) {
     return Number(item.memory_month);
   }
 
@@ -114,64 +136,75 @@ function getMemoryMonth(item) {
 }
 
 // ==========================================
-// LOCK SCREEN CLOCK
+// CLOCK
 // ==========================================
 
 function updateClock() {
   const now = new Date();
 
-  const timeElement = $('#lockTime');
-  const dateElement = $('#lockDate');
-
-  if (timeElement) {
-    timeElement.textContent = now.toLocaleTimeString('ko-KR', {
+  setText(
+    elements.lockTime,
+    now.toLocaleTimeString('ko-KR', {
       hour: '2-digit',
       minute: '2-digit',
       hour12: false
-    });
-  }
+    })
+  );
 
-  if (dateElement) {
-    dateElement.textContent = now.toLocaleDateString('ko-KR', {
+  setText(
+    elements.lockDate,
+    now.toLocaleDateString('ko-KR', {
       year: 'numeric',
       month: 'long',
       day: 'numeric',
       weekday: 'long'
-    });
-  }
+    })
+  );
 }
 
 updateClock();
 setInterval(updateClock, 1000);
 
 // ==========================================
-// ADMIN INTERFACE
+// INITIAL SCREEN
 // ==========================================
 
-function updateAdminInterface() {
-  if (showUpload) {
-    showUpload.hidden = !isAdmin;
-  }
+function initializeScreen() {
+  setVisible(elements.lockScreen, true);
+  setVisible(elements.app, false);
+
+  setVisible(elements.monthView, true);
+  setVisible(elements.mediaView, false);
+
+  setVisible(elements.showUpload, false);
 }
 
+initializeScreen();
+
 // ==========================================
-// PERSONAL PIN
+// PIN DIALOG
 // ==========================================
 
 function requestMemberPin() {
   return new Promise((resolve) => {
-    const existing = document.querySelector('#memberPinDialog');
+    const oldDialog = $('#memberPinDialog');
 
-    if (existing) existing.remove();
+    if (oldDialog) oldDialog.remove();
 
     const dialog = document.createElement('dialog');
+
     dialog.id = 'memberPinDialog';
+    dialog.className = 'modal';
 
     dialog.innerHTML = `
       <div class="pin-content">
-        <p class="eyebrow">PERSONAL ACCESS</p>
+        <span class="eyebrow">PERSONAL ACCESS</span>
+
         <h2>${escapeHtml(currentMember.name)}</h2>
-        <p class="pin-description">개인 비밀번호 4자리를 입력해주세요.</p>
+
+        <p class="pin-description">
+          개인 비밀번호 4자리를 입력해주세요.
+        </p>
 
         <div class="pin-dots">
           <span></span>
@@ -198,18 +231,12 @@ function requestMemberPin() {
     dialog.showModal();
 
     let pin = '';
+    let verifying = false;
     let finished = false;
 
     const dots = dialog.querySelectorAll('.pin-dots span');
     const error = dialog.querySelector('.pin-error');
-
-    function finish(value) {
-      if (finished) return;
-      finished = true;
-      dialog.close();
-      dialog.remove();
-      resolve(value);
-    }
+    const keypad = dialog.querySelector('.pin-keypad');
 
     function updateDots() {
       dots.forEach((dot, index) => {
@@ -217,14 +244,28 @@ function requestMemberPin() {
       });
     }
 
-    async function verifyPin() {
+    function finish(result) {
+      if (finished) return;
+
+      finished = true;
+      dialog.close();
+      dialog.remove();
+      resolve(result);
+    }
+
+    async function verify() {
+      if (verifying || finished) return;
+
       if (pin.length !== 4) {
         error.textContent = '숫자 4자리를 입력해주세요.';
         return;
       }
 
-      const buttons = dialog.querySelectorAll('button');
-      buttons.forEach((button) => button.disabled = true);
+      verifying = true;
+
+      keypad.querySelectorAll('button').forEach((button) => {
+        button.disabled = true;
+      });
 
       error.textContent = '확인 중...';
 
@@ -246,23 +287,32 @@ function requestMemberPin() {
 
         pin = '';
         updateDots();
+
         error.textContent = '비밀번호가 올바르지 않습니다.';
 
       } catch (err) {
-        console.error(err);
+        console.error('PIN verification error:', err);
+
         pin = '';
         updateDots();
-        error.textContent = '인증 오류가 발생했습니다. 잠시 후 다시 시도해주세요.';
+
+        error.textContent = '인증 오류가 발생했습니다.';
+
       } finally {
+        verifying = false;
+
         if (!finished) {
-          buttons.forEach((button) => button.disabled = false);
+          keypad.querySelectorAll('button').forEach((button) => {
+            button.disabled = false;
+          });
         }
       }
     }
 
-    dialog.querySelector('.pin-keypad').addEventListener('click', (event) => {
+    keypad.addEventListener('click', (event) => {
       const button = event.target.closest('button');
-      if (!button || button.disabled) return;
+
+      if (!button || button.disabled || verifying) return;
 
       const key = button.dataset.key;
 
@@ -274,7 +324,7 @@ function requestMemberPin() {
       }
 
       if (key === 'confirm') {
-        verifyPin();
+        verify();
         return;
       }
 
@@ -299,19 +349,24 @@ function requestMemberPin() {
 // ==========================================
 
 async function unlock() {
-  const openButton = $('#openArchive');
-
-  if (openButton) openButton.disabled = true;
+  if (elements.openArchive) {
+    elements.openArchive.disabled = true;
+  }
 
   try {
-    const { data: sessionData } = await db.auth.getSession();
+    const { data: sessionData, error: sessionError } =
+      await db.auth.getSession();
+
+    if (sessionError) throw sessionError;
 
     if (!sessionData.session) {
       const { error } = await db.auth.signInAnonymously();
+
       if (error) throw error;
     }
 
-    const { data: userData, error: userError } = await db.auth.getUser();
+    const { data: userData, error: userError } =
+      await db.auth.getUser();
 
     if (userError) throw userError;
 
@@ -325,20 +380,35 @@ async function unlock() {
 
     updateAdminInterface();
 
-    lockScreen.hidden = true;
-    app.hidden = false;
+    setVisible(elements.lockScreen, false);
+    setVisible(elements.app, true);
 
     await loadAll();
 
   } catch (error) {
-    console.error(error);
-    alert('접속 중 오류가 발생했습니다. 다시 시도해주세요.');
+    console.error('Login error:', error);
+
+    alert(
+      '접속 중 오류가 발생했습니다.\n' +
+      (error.message || '잠시 후 다시 시도해주세요.')
+    );
+
   } finally {
-    if (openButton) openButton.disabled = false;
+    if (elements.openArchive) {
+      elements.openArchive.disabled = false;
+    }
   }
 }
 
-$('#openArchive')?.addEventListener('click', unlock);
+elements.openArchive?.addEventListener('click', unlock);
+
+// ==========================================
+// ADMIN UI
+// ==========================================
+
+function updateAdminInterface() {
+  setVisible(elements.showUpload, isAdmin);
+}
 
 // ==========================================
 // LOAD ALL
@@ -354,13 +424,15 @@ async function loadAll() {
 }
 
 // ==========================================
-// MONTHS
+// MONTH GRID
 // ==========================================
 
 function renderMonths() {
-  if (!monthGrid) return;
+  const grid = elements.monthGrid;
 
-  monthGrid.innerHTML = MONTHS.map((month) => `
+  if (!grid) return;
+
+  grid.innerHTML = MONTHS.map((month) => `
     <button
       type="button"
       class="month-tile"
@@ -370,31 +442,31 @@ function renderMonths() {
     </button>
   `).join('');
 
-  monthGrid.querySelectorAll('[data-month]').forEach((button) => {
+  grid.querySelectorAll('[data-month]').forEach((button) => {
     button.addEventListener('click', () => {
       openMonth(Number(button.dataset.month));
     });
   });
 
-  if (mediaMonth) {
-    mediaMonth.innerHTML = MONTHS.map((month) => `
+  if (elements.mediaMonth) {
+    elements.mediaMonth.innerHTML = MONTHS.map((month) => `
       <option value="${month}">${month}월</option>
     `).join('');
   }
 }
 
 function openMonth(month) {
+  if (!MONTHS.includes(month)) return;
+
   activeMonth = month;
 
-  if (monthView) monthView.hidden = true;
-  if (mediaView) mediaView.hidden = false;
+  setVisible(elements.monthView, false);
+  setVisible(elements.mediaView, true);
 
-  if (selectedMonthLabel) {
-    selectedMonthLabel.textContent = `${month}월`;
-  }
+  setText(elements.selectedMonthLabel, `${month}월`);
 
-  if (mediaMonth) {
-    mediaMonth.value = String(month);
+  if (elements.mediaMonth) {
+    elements.mediaMonth.value = String(month);
   }
 
   renderMedia();
@@ -403,11 +475,11 @@ function openMonth(month) {
 function returnToMonths() {
   activeMonth = null;
 
-  if (mediaView) mediaView.hidden = true;
-  if (monthView) monthView.hidden = false;
+  setVisible(elements.mediaView, false);
+  setVisible(elements.monthView, true);
 }
 
-backToMonths?.addEventListener('click', returnToMonths);
+elements.backToMonths?.addEventListener('click', returnToMonths);
 
 // ==========================================
 // LOAD MEDIA
@@ -419,19 +491,17 @@ async function loadMedia() {
     .select('*')
     .order('created_at', { ascending: false });
 
-  if (error) {
-    console.error(error);
-    throw error;
-  }
+  if (error) throw error;
 
   media = data || [];
 
   await Promise.all(media.map(async (item) => {
     if (!item.storage_path) return;
 
-    const { data: signedData, error: signedError } = await db.storage
-      .from('memories')
-      .createSignedUrl(item.storage_path, 3600);
+    const { data: signedData, error: signedError } =
+      await db.storage
+        .from('memories')
+        .createSignedUrl(item.storage_path, 3600);
 
     if (!signedError && signedData) {
       item.signed_url = signedData.signedUrl;
@@ -446,10 +516,12 @@ async function loadMedia() {
 // ==========================================
 
 function renderMedia() {
-  if (!mediaGrid) return;
+  const grid = elements.mediaGrid;
+
+  if (!grid) return;
 
   if (activeMonth === null) {
-    mediaGrid.innerHTML = '';
+    grid.innerHTML = '';
     return;
   }
 
@@ -458,7 +530,7 @@ function renderMedia() {
   });
 
   if (filtered.length === 0) {
-    mediaGrid.innerHTML = `
+    grid.innerHTML = `
       <div class="empty-state">
         <p>${activeMonth}월의 기록이 아직 없습니다.</p>
         <span>이 달의 순간들이 이곳에 모일 거예요.</span>
@@ -467,19 +539,39 @@ function renderMedia() {
     return;
   }
 
-  mediaGrid.innerHTML = filtered.map((item) => {
+  grid.innerHTML = filtered.map((item) => {
     const isVideo = item.mime_type?.startsWith('video/');
 
-    const mediaElement = item.signed_url
-      ? isVideo
-        ? `<video src="${escapeHtml(item.signed_url)}" controls playsinline></video>`
-        : `<img src="${escapeHtml(item.signed_url)}" alt="${escapeHtml(item.caption || '추억 사진')}" loading="lazy">`
-      : `<div class="media-unavailable">미디어를 불러올 수 없습니다.</div>`;
+    let content = '';
+
+    if (!item.signed_url) {
+      content = `
+        <div class="media-unavailable">
+          미디어를 불러올 수 없습니다.
+        </div>
+      `;
+    } else if (isVideo) {
+      content = `
+        <video
+          src="${escapeHtml(item.signed_url)}"
+          controls
+          playsinline
+        ></video>
+      `;
+    } else {
+      content = `
+        <img
+          src="${escapeHtml(item.signed_url)}"
+          alt="${escapeHtml(item.caption || '추억 사진')}"
+          loading="lazy"
+        >
+      `;
+    }
 
     return `
       <article class="media-card">
         <div class="media-frame">
-          ${mediaElement}
+          ${content}
         </div>
 
         <div class="media-info">
@@ -499,7 +591,7 @@ function renderMedia() {
   }).join('');
 
   if (isAdmin) {
-    mediaGrid.querySelectorAll('[data-delete]').forEach((button) => {
+    grid.querySelectorAll('[data-delete]').forEach((button) => {
       button.addEventListener('click', () => {
         deleteMemory(button.dataset.delete);
       });
@@ -508,58 +600,67 @@ function renderMedia() {
 }
 
 // ==========================================
-// UPLOAD
+// OPEN UPLOAD
 // ==========================================
 
-showUpload?.addEventListener('click', () => {
+elements.showUpload?.addEventListener('click', () => {
   if (!isAdmin) return;
 
-  if (mediaMonth) {
-    mediaMonth.value = String(activeMonth || 2);
+  if (elements.mediaMonth) {
+    elements.mediaMonth.value = String(activeMonth || 2);
   }
 
-  if (uploadStatus) uploadStatus.textContent = '';
+  setText(elements.uploadStatus, '');
 
-  uploadDialog?.showModal();
+  elements.uploadDialog?.showModal();
 });
 
-uploadForm?.addEventListener('submit', async (event) => {
+// ==========================================
+// UPLOAD MEDIA
+// ==========================================
+
+elements.uploadForm?.addEventListener('submit', async (event) => {
   event.preventDefault();
 
   if (!isAdmin || !userId) return;
 
-  const file = mediaFile?.files?.[0];
-  const month = Number(mediaMonth?.value);
-  const caption = mediaCaption?.value?.trim() || '';
+  const file = elements.mediaFile?.files?.[0];
+  const month = Number(elements.mediaMonth?.value);
+  const caption = elements.mediaCaption?.value?.trim() || '';
 
   if (!file) {
-    uploadStatus.textContent = '파일을 선택해주세요.';
+    setText(elements.uploadStatus, '파일을 선택해주세요.');
     return;
   }
 
   if (!MONTHS.includes(month)) {
-    uploadStatus.textContent = '올바른 월을 선택해주세요.';
+    setText(elements.uploadStatus, '저장할 월을 선택해주세요.');
     return;
   }
 
-  if (!file.type.startsWith('image/') && !file.type.startsWith('video/')) {
-    uploadStatus.textContent = '사진 또는 영상 파일만 업로드할 수 있습니다.';
+  if (
+    !file.type.startsWith('image/') &&
+    !file.type.startsWith('video/')
+  ) {
+    setText(elements.uploadStatus, '사진 또는 영상 파일만 가능합니다.');
     return;
   }
 
   if (file.size > 150 * 1024 * 1024) {
-    uploadStatus.textContent = '파일은 150MB 이하만 업로드할 수 있습니다.';
+    setText(elements.uploadStatus, '파일은 150MB 이하만 가능합니다.');
     return;
   }
 
-  const submitButton = uploadForm.querySelector('[type="submit"]');
+  const submitButton =
+    elements.uploadForm.querySelector('[type="submit"]');
 
   if (submitButton) submitButton.disabled = true;
 
-  uploadStatus.textContent = '업로드 중입니다...';
+  setText(elements.uploadStatus, '업로드 중입니다...');
 
   const extension = file.name.split('.').pop() || 'file';
-  const storagePath = `${userId}/${crypto.randomUUID()}.${extension}`;
+  const storagePath =
+    `${userId}/${crypto.randomUUID()}.${extension}`;
 
   try {
     const { error: uploadError } = await db.storage
@@ -585,16 +686,11 @@ uploadForm?.addEventListener('submit', async (event) => {
       });
 
     if (insertError) {
-      await db.storage.from('memories').remove([storagePath]);
+      await db.storage
+        .from('memories')
+        .remove([storagePath]);
+
       throw insertError;
-    }
-
-    uploadStatus.textContent = '업로드 완료!';
-
-    uploadForm.reset();
-
-    if (mediaMonth) {
-      mediaMonth.value = String(month);
     }
 
     await loadMedia();
@@ -603,13 +699,26 @@ uploadForm?.addEventListener('submit', async (event) => {
       renderMedia();
     }
 
+    setText(elements.uploadStatus, '업로드가 완료되었습니다.');
+
+    elements.uploadForm.reset();
+
+    if (elements.mediaMonth) {
+      elements.mediaMonth.value = String(month);
+    }
+
     setTimeout(() => {
-      uploadDialog?.close();
-    }, 500);
+      elements.uploadDialog?.close();
+    }, 700);
 
   } catch (error) {
-    console.error(error);
-    uploadStatus.textContent = '업로드 실패: ' + (error.message || '오류가 발생했습니다.');
+    console.error('Upload error:', error);
+
+    setText(
+      elements.uploadStatus,
+      '업로드 실패: ' + (error.message || '오류가 발생했습니다.')
+    );
+
   } finally {
     if (submitButton) submitButton.disabled = false;
   }
@@ -622,21 +731,21 @@ uploadForm?.addEventListener('submit', async (event) => {
 async function deleteMemory(id) {
   if (!isAdmin) return;
 
-  const confirmed = confirm('이 기록을 삭제할까요?');
+  if (!confirm('이 추억을 삭제할까요?')) return;
 
-  if (!confirmed) return;
-
-  const item = media.find((memory) => String(memory.id) === String(id));
+  const item = media.find((memory) => {
+    return String(memory.id) === String(id);
+  });
 
   if (!item) return;
 
   try {
-    const { error: deleteError } = await db
+    const { error } = await db
       .from('memories')
       .delete()
       .eq('id', id);
 
-    if (deleteError) throw deleteError;
+    if (error) throw error;
 
     if (item.storage_path) {
       const { error: storageError } = await db.storage
@@ -651,50 +760,65 @@ async function deleteMemory(id) {
     await loadMedia();
 
   } catch (error) {
-    console.error(error);
+    console.error('Delete error:', error);
     alert('삭제에 실패했습니다.');
   }
 }
 
 // ==========================================
-// LETTERS
+// LOAD LETTERS
 // ==========================================
 
 async function loadLetters() {
   const { data, error } = await db.rpc('get_accessible_letters');
 
-  if (error) {
-    console.error(error);
-    throw error;
-  }
+  if (error) throw error;
 
   letters = data || [];
+
   renderLetters();
 }
 
-function renderLetters() {
-  if (!letterList) return;
+// ==========================================
+// RENDER LETTERS
+// ==========================================
 
-  letterList.innerHTML = letters.map((letter) => `
+function renderLetters() {
+  const list = elements.letterList;
+
+  if (!list) return;
+
+  list.innerHTML = letters.map((letter) => `
     <button
       type="button"
       class="letter-card"
       data-letter="${escapeHtml(letter.position)}"
     >
-      <span class="letter-number">LETTER ${escapeHtml(letter.position)}</span>
-      <span>${escapeHtml(letter.recipient_name || '편지')}</span>
+      <span class="letter-number">
+        LETTER ${escapeHtml(letter.position)}
+      </span>
+
+      <span>
+        ${escapeHtml(letter.recipient_name || '편지')}
+      </span>
     </button>
   `).join('');
 
-  letterList.querySelectorAll('[data-letter]').forEach((button) => {
+  list.querySelectorAll('[data-letter]').forEach((button) => {
     button.addEventListener('click', () => {
       openLetter(Number(button.dataset.letter));
     });
   });
 }
 
+// ==========================================
+// OPEN LETTER
+// ==========================================
+
 function openLetter(position) {
-  const letter = letters.find((item) => Number(item.position) === position);
+  const letter = letters.find((item) => {
+    return Number(item.position) === position;
+  });
 
   if (!letter) return;
 
@@ -702,23 +826,21 @@ function openLetter(position) {
 
   const friendMode = !isAdmin;
 
-  if (letterHeading) {
-    letterHeading.textContent = 'A LETTER FOR YOU';
+  setText(elements.letterHeading, 'A LETTER FOR YOU');
+
+  if (elements.letterBody) {
+    elements.letterBody.value = letter.body || '';
+    elements.letterBody.readOnly = friendMode;
   }
 
-  if (letterBody) {
-    letterBody.value = letter.body || '';
-    letterBody.readOnly = friendMode;
+  if (elements.letterRecipient) {
+    elements.letterRecipient.value = letter.recipient_name || '';
+    elements.letterRecipient.readOnly = friendMode;
   }
 
-  if (letterRecipient) {
-    letterRecipient.value = letter.recipient_name || '';
-    letterRecipient.readOnly = friendMode;
-  }
-
-  if (letterPin) {
-    letterPin.value = '';
-    letterPin.hidden = friendMode;
+  if (elements.letterPin) {
+    elements.letterPin.value = '';
+    setVisible(elements.letterPin, !friendMode);
   }
 
   const recipientLabel = document.querySelector(
@@ -729,40 +851,51 @@ function openLetter(position) {
     'label[for="letterPin"]'
   );
 
-  const saveButton = letterForm?.querySelector('[type="submit"]');
+  const saveButton = elements.letterForm?.querySelector(
+    '[type="submit"]'
+  );
 
-  if (recipientLabel) recipientLabel.hidden = friendMode;
-  if (pinLabel) pinLabel.hidden = friendMode;
-  if (saveButton) saveButton.hidden = friendMode;
+  setVisible(recipientLabel, !friendMode);
+  setVisible(pinLabel, !friendMode);
+  setVisible(saveButton, !friendMode);
 
-  if (letterStatus) letterStatus.textContent = '';
+  setText(elements.letterStatus, '');
 
-  letterDialog?.showModal();
+  elements.letterDialog?.showModal();
 }
 
 // ==========================================
-// SAVE LETTER — ADMIN ONLY
+// SAVE LETTER
 // ==========================================
 
-letterForm?.addEventListener('submit', async (event) => {
+elements.letterForm?.addEventListener('submit', async (event) => {
   event.preventDefault();
 
   if (!isAdmin || !activeLetter) return;
 
-  const recipient = letterRecipient?.value?.trim() || '';
-  const body = letterBody?.value?.trim() || '';
-  const pin = letterPin?.value?.trim() || '';
+  const recipient =
+    elements.letterRecipient?.value?.trim() || '';
+
+  const body =
+    elements.letterBody?.value?.trim() || '';
+
+  const pin =
+    elements.letterPin?.value?.trim() || '';
 
   if (!recipient || !body || !/^\d{4,12}$/.test(pin)) {
-    letterStatus.textContent = '받는 사람, 편지 내용, 숫자 비밀번호를 확인해주세요.';
+    setText(
+      elements.letterStatus,
+      '받는 사람, 편지 내용, 숫자 비밀번호를 확인해주세요.'
+    );
     return;
   }
 
-  const saveButton = letterForm.querySelector('[type="submit"]');
+  const saveButton =
+    elements.letterForm.querySelector('[type="submit"]');
 
   if (saveButton) saveButton.disabled = true;
 
-  letterStatus.textContent = '저장 중...';
+  setText(elements.letterStatus, '저장 중입니다...');
 
   try {
     const { data, error } = await db.rpc('save_letter', {
@@ -775,41 +908,55 @@ letterForm?.addEventListener('submit', async (event) => {
     if (error) throw error;
 
     if (data !== true) {
-      throw new Error('편지 저장 권한을 확인해주세요.');
+      throw new Error('편지를 저장할 수 없습니다.');
     }
-
-    letterStatus.textContent = '저장되었습니다.';
 
     await loadLetters();
 
+    setText(elements.letterStatus, '저장되었습니다.');
+
     setTimeout(() => {
-      letterDialog?.close();
-    }, 500);
+      elements.letterDialog?.close();
+    }, 700);
 
   } catch (error) {
-    console.error(error);
-    letterStatus.textContent = '저장 실패: ' + (error.message || '오류가 발생했습니다.');
+    console.error('Letter save error:', error);
+
+    setText(
+      elements.letterStatus,
+      '저장 실패: ' + (error.message || '오류가 발생했습니다.')
+    );
+
   } finally {
     if (saveButton) saveButton.disabled = false;
   }
 });
 
 // ==========================================
-// DIALOG CLOSE
+// BACK TO LOCK SCREEN
+// ==========================================
+
+elements.backToLock?.addEventListener('click', () => {
+  activeMonth = null;
+
+  setVisible(elements.app, false);
+  setVisible(elements.lockScreen, true);
+});
+
+// ==========================================
+// DIALOG CLOSE BUTTONS
 // ==========================================
 
 document.querySelectorAll('[data-close]').forEach((button) => {
   button.addEventListener('click', () => {
-    button.closest('dialog')?.close();
+    const dialog = button.closest('dialog');
+
+    if (dialog) dialog.close();
   });
 });
 
 // ==========================================
-// INITIAL UI
+// READY
 // ==========================================
 
-if (app) app.hidden = true;
-if (monthView) monthView.hidden = false;
-if (mediaView) mediaView.hidden = true;
-
-console.log('OUR 2026 archive ready.');
+console.log('OUR 2026 — Archive initialized.');
