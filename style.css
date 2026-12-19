@@ -11,7 +11,9 @@
   --serif: Georgia, 'Times New Roman', serif;
 }
 
-* { box-sizing: border-box; }
+* {
+  box-sizing: border-box;
+}
 
 html {
   background: var(--bg);
@@ -26,7 +28,24 @@ body {
   font-weight: 400;
 }
 
-.hidden { display: none !important; }
+button,
+input,
+textarea,
+select {
+  font-family: inherit;
+}
+
+button {
+  -webkit-tap-highlight-color: transparent;
+}
+
+.hidden {
+  display: none !important;
+}
+
+/* ==========================================
+   LOCK SCREEN
+   ========================================== */
 
 .lock-screen {
   position: fixed;
@@ -92,6 +111,7 @@ body {
   background: rgba(35,39,42,.72);
   color: white;
   backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
   box-shadow: 0 12px 40px #0005;
 }
 
@@ -103,8 +123,14 @@ body {
   color: #ddd;
 }
 
-.noti-app { color: #54a8ff; }
-.noti-head small { margin-left: auto; color: #ccc; }
+.noti-app {
+  color: #54a8ff;
+}
+
+.noti-head small {
+  margin-left: auto;
+  color: #ccc;
+}
 
 .noti-title {
   font-weight: 600;
@@ -135,6 +161,10 @@ body {
   background: #fff;
   margin: 13px auto 0;
 }
+
+/* ==========================================
+   MAIN APP
+   ========================================== */
 
 .app {
   max-width: 560px;
@@ -202,13 +232,19 @@ body {
   margin: 15px 0 18px;
 }
 
-.hero-copy>span {
+.hero-copy > span {
   font-size: 13px;
   color: #e0e0dc;
   letter-spacing: .05em;
 }
 
-.intro { padding: 66px 27px 48px; }
+/* ==========================================
+   INTRO
+   ========================================== */
+
+.intro {
+  padding: 66px 27px 48px;
+}
 
 .intro h2,
 .section-heading h2,
@@ -227,6 +263,10 @@ body {
   color: var(--muted);
 }
 
+/* ==========================================
+   MONTHLY ARCHIVE
+   ========================================== */
+
 .archive-section {
   padding: 30px 20px 65px;
   border-top: 1px solid #ffffff12;
@@ -236,10 +276,12 @@ body {
   display: flex;
   justify-content: space-between;
   align-items: end;
-  margin: 0 4px 22px;
+  margin: 0 4px 25px;
 }
 
-.section-heading h2 { margin-bottom: 0; }
+.section-heading h2 {
+  margin-bottom: 0;
+}
 
 .text-button {
   border: 0;
@@ -247,57 +289,80 @@ body {
   color: #c9d7e5;
   font: 500 12px 'Noto Sans KR';
   padding: 8px 0;
+  cursor: pointer;
 }
 
-.filter-row {
-  display: flex;
-  gap: 8px;
-  overflow: auto;
-  padding: 2px 2px 15px;
-  scrollbar-width: none;
+.text-button:active {
+  opacity: .65;
 }
 
-.chip {
-  white-space: nowrap;
-  border: 1px solid var(--line);
-  border-radius: 30px;
-  background: transparent;
-  color: #aeb5b8;
-  padding: 8px 14px;
-  font-size: 11px;
+/* 월별 정사각형 타일 */
+
+.month-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 11px;
 }
 
-.chip.active {
-  background: #e9edf0;
-  color: #111;
-  border-color: #e9edf0;
-}
-
-.category-tools {
-  display: flex;
-  gap: 8px;
-  margin: 0 2px 22px;
-}
-
-.category-tools input {
+.month-tile {
+  aspect-ratio: 1 / 1;
   min-width: 0;
-  flex: 1;
-  background: #111619;
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  padding: 11px;
-  color: white;
-  font: 12px 'Noto Sans KR';
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  border: 1px solid #343b40;
+  border-radius: 9px;
+
+  background: linear-gradient(
+    145deg,
+    #191e21,
+    #101416
+  );
+
+  color: #f3f1eb;
+  font: 400 23px 'Noto Sans KR';
+  letter-spacing: -.06em;
+
+  cursor: pointer;
+
+  transition:
+    background .2s ease,
+    border-color .2s ease,
+    transform .2s ease;
+
+  -webkit-tap-highlight-color: transparent;
 }
 
-.category-tools button {
-  background: #202930;
-  color: #eee;
-  border: 0;
-  border-radius: 8px;
-  padding: 0 14px;
-  font-size: 12px;
+.month-tile:active {
+  transform: scale(.96);
+  background: #252c30;
 }
+
+.month-tile:focus-visible {
+  outline: 2px solid #aebbc5;
+  outline-offset: 3px;
+}
+
+/* 월 선택 후 상단 */
+
+.month-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  min-height: 42px;
+  margin: 0 2px 18px;
+}
+
+#selectedMonthLabel {
+  font-size: 18px;
+  font-weight: 500;
+  color: #f3f1eb;
+}
+
+/* ==========================================
+   MEDIA GRID
+   ========================================== */
 
 .media-grid {
   display: grid;
@@ -316,13 +381,15 @@ body {
 .media-card img,
 .media-card video {
   width: 100%;
-  aspect-ratio: 1/1.15;
+  aspect-ratio: 1 / 1.15;
   object-fit: cover;
   display: block;
   background: #080a0c;
 }
 
-.media-meta { padding: 10px 11px 12px; }
+.media-meta {
+  padding: 10px 11px 12px;
+}
 
 .media-meta p {
   margin: 0 0 6px;
@@ -346,10 +413,11 @@ body {
   color: white;
   padding: 6px 9px;
   font-size: 10px;
+  cursor: pointer;
 }
 
 .empty-state {
-  grid-column: 1/-1;
+  grid-column: 1 / -1;
   text-align: center;
   padding: 55px 10px;
   color: #7e898f;
@@ -357,13 +425,19 @@ body {
   line-height: 2;
 }
 
+/* ==========================================
+   LETTERS
+   ========================================== */
+
 .letters-section {
   padding: 60px 25px 75px;
   background: #101519;
   border-top: 1px solid #ffffff12;
 }
 
-.letters-section h2 { font-size: 26px; }
+.letters-section h2 {
+  font-size: 26px;
+}
 
 .letter-list {
   margin-top: 28px;
@@ -382,9 +456,16 @@ body {
   color: #eee;
   padding: 18px 2px;
   font: 14px 'Noto Sans KR';
+  cursor: pointer;
 }
 
-.letter-item span:last-child { color: #9ba5aa; }
+.letter-item span:last-child {
+  color: #9ba5aa;
+}
+
+/* ==========================================
+   FOOTER
+   ========================================== */
 
 footer {
   text-align: center;
@@ -392,7 +473,7 @@ footer {
   color: #879197;
 }
 
-footer>span {
+footer > span {
   font: 600 10px 'DM Sans';
   letter-spacing: .2em;
 }
@@ -401,6 +482,10 @@ footer p {
   font-size: 11px;
   margin: 12px 0 20px;
 }
+
+/* ==========================================
+   MODAL
+   ========================================== */
 
 .modal {
   width: min(92%, 480px);
@@ -416,6 +501,7 @@ footer p {
 .modal::backdrop {
   background: #000b;
   backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
 }
 
 .modal form {
@@ -450,7 +536,9 @@ footer p {
   font: 13px 'Noto Sans KR';
 }
 
-.modal input[type=file] { font-size: 11px; }
+.modal input[type=file] {
+  font-size: 11px;
+}
 
 .modal textarea {
   resize: vertical;
@@ -463,6 +551,7 @@ footer p {
   border: 0;
   color: #ddd;
   font-size: 26px;
+  cursor: pointer;
 }
 
 .primary-button {
@@ -472,6 +561,12 @@ footer p {
   color: #111;
   padding: 14px;
   font: 600 13px 'Noto Sans KR';
+  cursor: pointer;
+}
+
+.primary-button:disabled {
+  opacity: .5;
+  cursor: not-allowed;
 }
 
 .hint,
@@ -482,7 +577,9 @@ footer p {
   margin: 0;
 }
 
-.status { color: #b9d5ee; }
+.status {
+  color: #b9d5ee;
+}
 
 /* ==========================================
    LIQUID GLASS PIN KEYPAD
@@ -497,6 +594,7 @@ footer p {
   border: 1px solid rgba(255,255,255,.2);
   border-radius: 34px;
   color: #fff;
+
   background:
     radial-gradient(
       circle at 50% 0%,
@@ -504,8 +602,10 @@ footer p {
       transparent 42%
     ),
     rgba(18,20,25,.82);
+
   backdrop-filter: blur(35px) saturate(170%);
   -webkit-backdrop-filter: blur(35px) saturate(170%);
+
   box-shadow:
     0 30px 90px rgba(0,0,0,.65),
     inset 0 1px 1px rgba(255,255,255,.16);
@@ -533,13 +633,16 @@ footer p {
   margin-bottom: 18px;
   border: 1px solid rgba(255,255,255,.28);
   border-radius: 50%;
+
   background: linear-gradient(
     145deg,
     rgba(255,255,255,.25),
     rgba(255,255,255,.04)
   );
+
   color: rgba(255,255,255,.95);
   font-size: 19px;
+
   box-shadow:
     inset 0 1px 2px rgba(255,255,255,.3),
     0 5px 18px rgba(0,0,0,.2);
@@ -579,13 +682,20 @@ footer p {
   border: 1px solid rgba(255,255,255,.55);
   border-radius: 50%;
   background: rgba(255,255,255,.08);
-  box-shadow: inset 0 1px 3px rgba(0,0,0,.2);
-  transition: background .18s ease, transform .18s ease, box-shadow .18s ease;
+
+  box-shadow:
+    inset 0 1px 3px rgba(0,0,0,.2);
+
+  transition:
+    background .18s ease,
+    transform .18s ease,
+    box-shadow .18s ease;
 }
 
 .pin-dot.filled {
   background: #fff;
   transform: scale(1.12);
+
   box-shadow:
     0 0 12px rgba(255,255,255,.65),
     inset 0 1px 2px rgba(255,255,255,.8);
@@ -615,14 +725,18 @@ footer p {
   aspect-ratio: 1;
   max-width: 78px;
   justify-self: center;
+
   display: grid;
   place-items: center;
+
   border: 1px solid rgba(255,255,255,.25);
   border-radius: 50%;
+
   color: #fff;
   font-family: 'DM Sans', sans-serif;
   font-size: 25px;
   font-weight: 400;
+
   background:
     radial-gradient(
       circle at 32% 20%,
@@ -630,14 +744,17 @@ footer p {
       rgba(255,255,255,.09) 48%,
       rgba(255,255,255,.035) 75%
     );
+
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
+
   box-shadow:
     inset 0 1px 2px rgba(255,255,255,.28),
     inset 0 -5px 12px rgba(0,0,0,.12),
     0 7px 20px rgba(0,0,0,.2);
+
   cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
+
   transition:
     transform .13s ease,
     background .13s ease,
@@ -660,6 +777,7 @@ footer p {
 .glass-key:active {
   transform: scale(.91);
   background: rgba(255,255,255,.28);
+
   box-shadow:
     inset 0 2px 8px rgba(0,0,0,.18),
     0 2px 8px rgba(0,0,0,.15);
@@ -696,42 +814,15 @@ footer p {
   background: rgba(255,255,255,.16);
 }
 
-@media (max-width: 380px) {
-  .glass-pin-content {
-    padding: 25px 18px 21px;
-  }
-
-  .glass-keypad {
-    max-width: 255px;
-    gap: 9px;
-  }
-
-  .glass-key {
-    max-width: 72px;
-  }
+.pin-cancel:disabled {
+  opacity: .4;
+  cursor: default;
 }
-
-@media (min-width: 600px) {
-  body { background: #050607; }
-
-  .app {
-    box-shadow: 0 0 70px #000;
-  }
-
-  .lock-screen {
-    max-width: 560px;
-    left: 50%;
-    transform: translateX(-50%);
-    box-shadow: 0 0 70px #000;
-  }
-}
-
 
 /* ==========================================
    LETTER — WIDE READING MODE
    ========================================== */
 
-/* 편지 창 전체 */
 #letterDialog {
   width: min(94vw, 540px);
   max-width: 540px;
@@ -741,7 +832,6 @@ footer p {
   border-radius: 22px;
 }
 
-/* 편지 내부 */
 #letterDialog form {
   width: 100%;
   display: flex;
@@ -749,14 +839,12 @@ footer p {
   gap: 17px;
 }
 
-/* 편지 제목 */
 #letterDialog #letterHeading {
   font-size: 27px;
   line-height: 1.5;
   margin: 0 0 8px;
 }
 
-/* 편지 내용 */
 #letterDialog #letterBody {
   width: 100%;
   min-height: 480px;
@@ -770,7 +858,6 @@ footer p {
   overflow-wrap: break-word;
 }
 
-/* 친구가 읽는 편지 */
 #letterDialog #letterBody:read-only {
   height: 62dvh;
   min-height: 480px;
@@ -778,8 +865,20 @@ footer p {
   resize: none;
 }
 
-/* 모바일 최적화 */
+/* ==========================================
+   MOBILE
+   ========================================== */
+
 @media (max-width: 480px) {
+  .month-grid {
+    gap: 9px;
+  }
+
+  .month-tile {
+    font-size: 21px;
+    border-radius: 8px;
+  }
+
   #letterDialog {
     width: 94vw;
     max-width: none;
@@ -803,5 +902,39 @@ footer p {
     height: 65dvh;
     min-height: 500px;
     max-height: 700px;
+  }
+
+  .glass-pin-content {
+    padding: 25px 18px 21px;
+  }
+
+  .glass-keypad {
+    max-width: 255px;
+    gap: 9px;
+  }
+
+  .glass-key {
+    max-width: 72px;
+  }
+}
+
+/* ==========================================
+   TABLET / DESKTOP
+   ========================================== */
+
+@media (min-width: 600px) {
+  body {
+    background: #050607;
+  }
+
+  .app {
+    box-shadow: 0 0 70px #000;
+  }
+
+  .lock-screen {
+    max-width: 560px;
+    left: 50%;
+    transform: translateX(-50%);
+    box-shadow: 0 0 70px #000;
   }
 }
