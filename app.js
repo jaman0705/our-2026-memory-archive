@@ -153,9 +153,9 @@ function requestArchivePin() {
         submit.disabled = false;
 
         if (error) {
-          console.error(error);
+          console.error('인증 오류 상세:', error);
           status.textContent =
-            '인증 오류가 발생했어요. 다시 시도해 주세요.';
+            '인증 오류: ' + error.merror.message;
           return;
         }
 
