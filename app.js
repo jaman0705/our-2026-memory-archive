@@ -1,6 +1,6 @@
 // Supabase 프로젝트를 만든 뒤 아래 두 값을 입력하세요.
-const SUPABASE_URL = 'YOUR_SUPABASE_URL';
-const SUPABASE_ANON_KEY = 'YOUR_SUPABASE_ANON_KEY';
+const SUPABASE_URL = 'https://lmxawonklhpirubvcero.supabase.co';
+const SUPABASE_ANON_KEY = 'sb_publishable_VDRwjNg3GxL28blqthxf4A_7IfvMe3x';
 const configured = SUPABASE_URL.startsWith('https://') && !SUPABASE_URL.includes('YOUR_') && !SUPABASE_ANON_KEY.includes('YOUR_');
 const db = configured ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
 let userId = null, categories = [], media = [], activeCategory = 'all', activeLetter = null;
