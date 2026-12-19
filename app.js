@@ -155,7 +155,7 @@ function requestArchivePin() {
         if (error) {
           console.error('인증 오류 상세:', error);
           status.textContent =
-            '인증 오류: ' + error.merror.message;
+            '인증 오류: ' + error.message;
           return;
         }
 
