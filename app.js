@@ -654,6 +654,8 @@ async function loadLetters() {
 
 // ==========================================
 // 편지 열기
+// 관리자: 읽기 및 수정
+// 친구: 읽기 전용
 // ==========================================
 
 async function openLetter(position, name) {
@@ -674,10 +676,26 @@ async function openLetter(position, name) {
   $('letterPin').value = '';
   $('letterStatus').textContent = '';
 
+  // 편지 내용은 친구도 읽을 수 있음
   $('letterBody').readOnly = !isAdmin;
-  $('letterRecipient').readOnly = !isAdmin;
-  $('letterPin').disabled = !isAdmin;
 
+  // 받는 사람 이름 영역
+  const recipientLabel =
+    $('letterRecipient').closest('label');
+
+  if (recipientLabel) {
+    recipientLabel.classList.toggle('hidden', !isAdmin);
+  }
+
+  // 수정 비밀번호 영역
+  const pinLabel =
+    $('letterPin').closest('label');
+
+  if (pinLabel) {
+    pinLabel.classList.toggle('hidden', !isAdmin);
+  }
+
+  // 저장 버튼
   const submitButton = $('letterForm').querySelector(
     '[type="submit"]'
   );
@@ -686,11 +704,15 @@ async function openLetter(position, name) {
     submitButton.classList.toggle('hidden', !isAdmin);
   }
 
+  // 친구는 수정할 수 없음
+  $('letterRecipient').disabled = !isAdmin;
+  $('letterPin').disabled = !isAdmin;
+
   $('letterDialog').showModal();
 }
 
 // ==========================================
-// 편지 저장 및 수정
+// 편지 저장 및 수정 — 관리자 전용
 // ==========================================
 
 $('letterForm').onsubmit = async e => {
@@ -749,7 +771,7 @@ document.querySelectorAll('[data-close]').forEach(b => {
 });
 
 // ==========================================
-// 기존 안내 문구 수정
+// 업로드 안내 문구
 // ==========================================
 
 const uploadHint = document.querySelector(
