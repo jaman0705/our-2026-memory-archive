@@ -1616,3 +1616,33 @@ footer p {
   font-weight: 500;
   letter-spacing: .02em;
 }
+
+/* 받는 사람 편지 화면에서 불필요한 제목 및 입력 항목 숨기기 */
+
+/* 편지 상단 제목 */
+#letterDialog .modal-close,
+#letterDialog .eyebrow,
+#letterDialog #letterHeading {
+  display: none !important;
+}
+
+/* 받는 사람 이름 입력 영역 */
+#letterDialog #letterRecipient,
+#letterDialog #letterRecipient + label {
+  display: none !important;
+}
+
+/* 편지 내용 라벨 */
+#letterDialog label:has(#letterBody) {
+  display: none !important;
+}
+
+/* 수정 비밀번호 입력 영역 */
+#letterDialog input[type="password"] {
+  display: none !important;
+}
+
+/* 편지지 제목 영역 간격 정리 */
+#letterDialog .modal-header {
+  display: none !important;
+}
