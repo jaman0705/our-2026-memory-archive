@@ -3,9 +3,10 @@
 <html lang="ko">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#090b0d">
   <meta name="description" content="우리의 2026년, 함께한 순간을 모아둔 추억 아카이브">
+
   <title>OUR 2026 — 추억 아카이브</title>
 
   <link rel="stylesheet" href="style.css">
@@ -14,132 +15,347 @@
 
 <body>
 
-  <!-- 잠금 화면 -->
+  <!-- ==============================
+       LOCK SCREEN
+  =============================== -->
+
   <main id="lockScreen" class="lock-screen">
-    <div class="lock-content">
-      <span class="eyebrow">OUR 2026</span>
-      <h1>MEMORY<br>ARCHIVE</h1>
-      <p>우리의 소중한 순간을 기록하는 공간</p>
-      <button id="openArchive" class="primary-button">아카이브 열기</button>
+
+    <div class="lock-inner">
+
+      <div class="lock-top">
+        <span class="eyebrow">OUR 2026</span>
+        <span class="lock-status">PRIVATE ARCHIVE</span>
+      </div>
+
+      <div class="lock-center">
+        <div class="lock-clock" id="lockTime">00:00</div>
+        <div class="lock-date" id="lockDate"></div>
+
+        <div class="lock-title">
+          <span>OUR</span>
+          <h1>MEMORY<br>ARCHIVE</h1>
+          <p>Every moment stays with us.</p>
+        </div>
+
+        <button type="button" id="openArchive" class="primary-button">
+          아카이브 열기
+        </button>
+      </div>
+
+      <div class="lock-bottom">
+        <span>A YEAR TO REMEMBER</span>
+        <span>2026</span>
+      </div>
+
     </div>
+
   </main>
 
-  <!-- 메인 앱 -->
+
+  <!-- ==============================
+       MAIN APP
+  =============================== -->
+
   <div id="app" class="app hidden">
 
+    <!-- HEADER -->
+
     <header class="hero">
+
       <div class="hero-top">
-        <span>OUR 2026</span>
-        <span>MEMORY ARCHIVE</span>
+        <span class="hero-logo">OUR 2026</span>
+        <span class="hero-label">MEMORY ARCHIVE</span>
       </div>
+
+      <div class="hero-content">
+        <span class="eyebrow">A COLLECTION OF US</span>
+        <h1>OUR<br>MEMORIES.</h1>
+        <p>2026 — A year we shared.</p>
+      </div>
+
+      <div class="hero-bottom">
+        <span>EST. 2026</span>
+        <span>ALL OUR MOMENTS</span>
+      </div>
+
     </header>
 
-    <!-- 소개 문구 -->
+
+    <!-- INTRO -->
+
     <section class="intro">
+
       <span class="eyebrow">A YEAR IN MOMENTS</span>
 
-      <h2>우리의 장면을<br>다시 꺼내보는 곳</h2>
+      <h2>
+        우리의 장면을<br>
+        다시 꺼내보는 곳
+      </h2>
 
-      <p>사진과 영상으로 올해의 순간을 차곡차곡 모아보세요.</p>
+      <p>
+        사진과 영상으로 올해의 순간을 차곡차곡 모아보세요.
+      </p>
 
-      <!-- 자동 사진 슬라이드쇼 -->
+      <!-- MEMORY SLIDESHOW -->
+
       <div class="memory-slideshow" id="memorySlideshow">
+
         <div class="slideshow-track" id="slideshowTrack">
+
           <div class="slideshow-empty">
             우리의 사진이 이곳에 모일 거예요.
           </div>
+
         </div>
 
         <div class="slideshow-caption">
           <span>OUR MOMENTS</span>
           <span id="slideshowCounter">01 / 01</span>
         </div>
+
       </div>
+
     </section>
 
-    <!-- 월별 아카이브 -->
+
+    <!-- ==============================
+         MONTHLY ARCHIVE
+    =============================== -->
+
     <section class="archive-section">
 
       <div class="section-heading">
+
         <div>
           <span class="eyebrow">THE ARCHIVE</span>
           <h2>Monthly Archive</h2>
         </div>
+
+        <span class="section-year">2026</span>
+
       </div>
+
+
+      <!-- MONTH LIST -->
 
       <div id="monthView">
+
         <div class="month-grid" id="monthGrid"></div>
+
       </div>
 
-      <!-- 사진 앨범 화면 -->
+
+      <!-- MONTH MEDIA VIEW -->
+
       <div id="mediaView" class="hidden">
+
         <div class="media-header">
-          <button id="backToMonths" class="back-button">← 돌아가기</button>
-          <h2 id="currentMonthTitle"></h2>
+
+          <button type="button" id="backToMonths" class="back-button">
+            ← BACK
+          </button>
+
+          <h2 id="selectedMonthLabel"></h2>
+
+          <button type="button" id="showUpload" class="upload-button hidden">
+            + ADD MEMORY
+          </button>
+
         </div>
 
-        <div id="mediaGrid" class="media-grid"></div>
+        <div class="media-grid" id="mediaGrid"></div>
+
       </div>
 
     </section>
 
-    <!-- 편지 목록 -->
+
+    <!-- ==============================
+         LETTERS
+    =============================== -->
+
     <section class="letter-section">
+
       <div class="section-heading">
+
         <div>
-          <span class="eyebrow">A LITTLE MESSAGE</span>
+          <span class="eyebrow">WORDS TO KEEP</span>
           <h2>Letters</h2>
         </div>
+
+        <span class="section-year">FOR YOU</span>
+
       </div>
 
-      <div id="letterList"></div>
+      <div id="letterList" class="letter-list"></div>
+
     </section>
 
-    <!-- 하단 -->
+
+    <!-- ==============================
+         FOOTER
+    =============================== -->
+
     <footer class="footer">
-      <span>OUR 2026</span>
-      <p>All our moments, kept here.</p>
+
+      <div class="footer-line"></div>
+
+      <span class="eyebrow">OUR 2026</span>
+
+      <p>Some moments deserve to stay forever.</p>
+
+      <span class="footer-year">2026</span>
+
+      <button type="button" id="backToLock" class="back-lock-button">
+        잠금 화면으로 돌아가기
+      </button>
+
     </footer>
 
   </div>
 
-  <!-- 사진 업로드 창 -->
+
+  <!-- ==============================
+       UPLOAD DIALOG
+  =============================== -->
+
   <dialog id="uploadDialog" class="modal">
+
     <div class="modal-content">
-      <button class="modal-close" id="closeUpload">×</button>
+
+      <button type="button" class="modal-close" data-close aria-label="닫기">
+        ×
+      </button>
 
       <span class="eyebrow">ADD A MEMORY</span>
+
       <h2>추억 추가하기</h2>
 
-      <label for="mediaFile">사진 선택</label>
-      <input
-        type="file"
-        id="mediaFile"
-        accept="image/*"
-      >
+      <form id="uploadForm">
 
-      <label for="mediaCaption">짧은 기록</label>
-      <textarea
-        id="mediaCaption"
-        placeholder="이 순간을 기록해 보세요."
-      ></textarea>
+        <div class="form-field">
 
-      <button id="submitUpload" class="primary-button">
-        업로드하기
-      </button>
+          <label for="mediaMonth">월 선택</label>
+
+          <select id="mediaMonth" required>
+            <option value="">월을 선택해주세요.</option>
+          </select>
+
+        </div>
+
+        <div class="form-field">
+
+          <label for="mediaFile">사진 또는 영상</label>
+
+          <input
+            type="file"
+            id="mediaFile"
+            accept="image/*,video/*"
+            required
+          >
+
+        </div>
+
+        <div class="form-field">
+
+          <label for="mediaCaption">기록</label>
+
+          <textarea
+            id="mediaCaption"
+            placeholder="이 순간을 기록해 보세요."
+            rows="3"
+          ></textarea>
+
+        </div>
+
+        <p id="uploadStatus" class="form-status" aria-live="polite"></p>
+
+        <button type="submit" class="primary-button">
+          업로드하기
+        </button>
+
+      </form>
+
     </div>
+
   </dialog>
 
-  <!-- 편지 창 -->
-  <dialog id="letterDialog" class="modal">
+
+  <!-- ==============================
+       LETTER DIALOG
+  =============================== -->
+
+  <dialog id="letterDialog" class="modal letter-modal">
+
     <div class="letter-paper">
-      <button class="modal-close" id="closeLetter">×</button>
-      <div id="letterBody"></div>
+
+      <button
+        type="button"
+        class="modal-close"
+        data-close
+        aria-label="닫기"
+      >
+        ×
+      </button>
+
+      <form id="letterForm">
+
+        <h2 id="letterHeading"></h2>
+
+        <div class="form-field">
+
+          <label for="letterRecipient">받는 사람</label>
+
+          <input
+            type="text"
+            id="letterRecipient"
+            autocomplete="off"
+          >
+
+        </div>
+
+        <div class="form-field">
+
+          <label for="letterBody">편지 내용</label>
+
+          <textarea
+            id="letterBody"
+            rows="12"
+          ></textarea>
+
+        </div>
+
+        <div class="form-field">
+
+          <label for="letterPin">수정 비밀번호</label>
+
+          <input
+            type="password"
+            id="letterPin"
+            inputmode="numeric"
+            maxlength="12"
+            autocomplete="new-password"
+          >
+
+        </div>
+
+        <p id="letterStatus" class="form-status" aria-live="polite"></p>
+
+        <button type="submit" class="primary-button">
+          편지 저장하기
+        </button>
+
+      </form>
+
     </div>
+
   </dialog>
 
-  <!-- 앱 스크립트 -->
-  <script src="app.js?v=4"></script>
+
+  <!-- APP SCRIPT -->
+
+  <script src="app.js?v=3"></script>
 
 </body>
 </html>
