@@ -555,7 +555,6 @@ footer p {
 
 /* ==========================================
    LIQUID GLASS PERSONAL PIN DIALOG
-   Matches app.js #memberPinDialog
 ========================================== */
 
 #memberPinDialog {
@@ -843,17 +842,11 @@ footer p {
   }
 }
 
-
 /* ==========================================
    OUR 2026 — FINAL DESIGN UPDATE
-   iOS 26 Liquid Glass + Luxury Letter Paper
-   기존 기능 및 레이아웃 유지
 ========================================== */
 
-
-/* ==========================================
-   1. LOCK SCREEN — LIQUID GLASS CLOCK
-========================================== */
+/* LOCK SCREEN — LIQUID GLASS CLOCK */
 
 .lock-top {
   isolation: isolate;
@@ -921,10 +914,7 @@ footer p {
     0 5px 25px #0005;
 }
 
-
-/* ==========================================
-   2. LOCK SCREEN — GLASS NOTIFICATION
-========================================== */
+/* LOCK SCREEN — GLASS NOTIFICATION */
 
 .notification {
   padding: 17px 18px;
@@ -977,10 +967,7 @@ footer p {
   line-height: 1.65;
 }
 
-
-/* ==========================================
-   3. PERSONAL PIN — IOS LIQUID GLASS
-========================================== */
+/* PERSONAL PIN — IOS LIQUID GLASS */
 
 #memberPinDialog {
   border: 1px solid #ffffff50;
@@ -1034,7 +1021,6 @@ footer p {
   color: #d3dce6;
   font-size: 12px;
 }
-
 
 /* PIN DOTS — GLASS PEARLS */
 
@@ -1090,7 +1076,6 @@ footer p {
 
   transform: scale(1.08);
 }
-
 
 /* ROUND GLASS KEYPAD */
 
@@ -1161,10 +1146,7 @@ footer p {
   color: #f1d4d4;
 }
 
-
-/* ==========================================
-   4. LETTER — LUXURY CREAM PAPER
-========================================== */
+/* LETTER — LUXURY CREAM PAPER */
 
 #letterDialog {
   background:
@@ -1203,7 +1185,6 @@ footer p {
 #letterDialog label {
   color: #695947;
 }
-
 
 /* THE ACTUAL LETTER PAPER */
 
@@ -1275,7 +1256,6 @@ footer p {
     0 3px 12px #6b533012;
 }
 
-
 /* LETTER INPUTS */
 
 #letterDialog input {
@@ -1300,10 +1280,7 @@ footer p {
   color: #806e59;
 }
 
-
-/* ==========================================
-   5. MOBILE ADJUSTMENTS
-========================================== */
+/* MOBILE ADJUSTMENTS */
 
 @media (max-width: 480px) {
 
@@ -1342,7 +1319,6 @@ footer p {
   }
 }
 
-
 /* REDUCED MOTION ACCESSIBILITY */
 
 @media (prefers-reduced-motion: reduce) {
@@ -1351,7 +1327,6 @@ footer p {
     transition: none;
   }
 }
-
 
 /* ==========================================
    FULLSCREEN IPHONE STYLE PIN SCREEN
@@ -1534,8 +1509,9 @@ footer p {
   }
 }
 
-
-/* CLOCK: REMOVE GLASS CONTAINER */
+/* ==========================================
+   CLOCK: REMOVE GLASS CONTAINER
+========================================== */
 
 .lock-top::before {
   display: none !important;
@@ -1558,8 +1534,6 @@ footer p {
   -webkit-backdrop-filter: none !important;
 }
 
-/* Keep the clock floating over the wallpaper */
-
 .lock-top div:last-child {
   color: #fff;
   text-shadow:
@@ -1567,8 +1541,9 @@ footer p {
     0 5px 24px #0004;
 }
 
-
-/* LOCK SCREEN NOTIFICATION LEFT ALIGN */
+/* ==========================================
+   LOCK SCREEN NOTIFICATION LEFT ALIGN
+========================================== */
 
 .notification {
   text-align: left;
@@ -1580,8 +1555,9 @@ footer p {
   text-align: left;
 }
 
-
-/* PIN SCREEN — HIDE NAME & CHANGE GUIDE */
+/* ==========================================
+   PIN SCREEN — HIDE NAME & CHANGE GUIDE
+========================================== */
 
 #memberPinDialog .pin-content h2 {
   display: none !important;
@@ -1601,9 +1577,9 @@ footer p {
   letter-spacing: .02em;
 }
 
-
-
-/* LETTER LIST — NAME ONLY */
+/* ==========================================
+   LETTER LIST — NAME ONLY
+========================================== */
 
 .letter-number {
   display: none !important;
@@ -1617,9 +1593,12 @@ footer p {
   letter-spacing: .02em;
 }
 
-/* LETTER DIALOG — DISPLAY FIX */
+/* ==========================================
+   LETTER DIALOG — DISPLAY FIX
+========================================== */
 
 /* 편지 내용은 항상 표시 */
+
 #letterDialog #letterBody {
   display: block !important;
   visibility: visible !important;
@@ -1627,12 +1606,14 @@ footer p {
 }
 
 /* 편지 내용이 들어 있는 label도 표시 */
+
 #letterDialog label:has(#letterBody) {
   display: flex !important;
   visibility: visible !important;
 }
 
 /* 제목과 닫기 버튼 숨기기 */
+
 #letterDialog .modal-close,
 #letterDialog .eyebrow,
 #letterDialog #letterHeading {
@@ -1640,22 +1621,32 @@ footer p {
 }
 
 /* 편지 내용 라벨의 안내 글씨만 숨기기 */
+
 #letterDialog label:has(#letterBody) {
   font-size: 0 !important;
 }
 
 /* 편지 본문은 원래 글씨 크기로 표시 */
+
 #letterDialog #letterBody {
   font-size: 14px !important;
 }
 
-/* 수정 비밀번호 입력란 숨기기 */
-#letterDialog input[type="password"] {
+/* ==========================================
+   LETTER PIN LABEL
+   글씨만 숨기고 입력창은 유지
+========================================== */
+
+.letter-pin-label-text {
   display: none !important;
 }
 
+/* 관리자 편지 수정 비밀번호 입력창은 숨기지 않음 */
 
-/* OUR 2026 - Memory Slideshow */
+/* ==========================================
+   OUR 2026 — MEMORY SLIDESHOW
+   Image + Video Support
+========================================== */
 
 .memory-slideshow {
   position: relative;
@@ -1669,38 +1660,64 @@ footer p {
 }
 
 .slideshow-track {
+  position: relative;
   width: 100%;
   height: 100%;
-  position: relative;
+  overflow: hidden;
+  background: #080a0c;
 }
 
-.slideshow-track img {
+/* 사진과 영상 공통 */
+
+.slideshow-track img,
+.slideshow-track video,
+.slideshow-track .slideshow-media {
   position: absolute;
   inset: 0;
+  display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
+  object-position: center;
+  background: #080a0c;
   opacity: 1;
-  transition: opacity 1s ease;
+  animation: slideshowFadeIn .8s ease both;
 }
 
-.slideshow-track img.fade-out {
-  opacity: 0;
+/* 슬라이드 전환 효과 */
+
+@keyframes slideshowFadeIn {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
 }
+
+/* 사진이 없을 때 */
 
 .slideshow-empty {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
   display: flex;
   align-items: center;
   justify-content: center;
+  padding: 20px;
   color: #858b90;
   font-size: 13px;
   letter-spacing: .04em;
+  text-align: center;
 }
+
+/* 슬라이드 하단 정보 */
 
 .slideshow-caption {
   position: absolute;
+  z-index: 2;
   bottom: 0;
   left: 0;
   right: 0;
@@ -1708,13 +1725,22 @@ footer p {
   display: flex;
   justify-content: space-between;
   align-items: end;
-  background: linear-gradient(transparent, rgba(0,0,0,.65));
+  background: linear-gradient(
+    transparent,
+    rgba(0,0,0,.65)
+  );
   color: #fff;
   font-size: 9px;
   letter-spacing: .15em;
   pointer-events: none;
 }
 
-.letter-pin-label-text {
-  display: none;
+/* 모션 최소화 설정 */
+
+@media (prefers-reduced-motion: reduce) {
+  .slideshow-track img,
+  .slideshow-track video,
+  .slideshow-track .slideshow-media {
+    animation: none;
+  }
 }
