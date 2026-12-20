@@ -986,7 +986,9 @@ function openLetter(position) {
 
   if (elements.letterPin) {
     elements.letterPin.value = '';
-    setVisible(elements.letterPin, !friendMode);
+    elements.letterPin.hidden = friendMode;
+    elements.letterPin.classList.toggle('hidden', friendMode);
+    elements.letterPin.style.display = friendMode ? 'none' : 'block';
   }
 
   const recipientLabel = document.querySelector(
