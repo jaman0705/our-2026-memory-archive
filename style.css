@@ -1566,3 +1566,16 @@ footer p {
     0 2px 8px #0005,
     0 5px 24px #0004;
 }
+
+
+/* LOCK SCREEN NOTIFICATION LEFT ALIGN */
+
+.notification {
+  text-align: left;
+}
+
+.noti-head,
+.noti-title,
+.noti-copy {
+  text-align: left;
+}
