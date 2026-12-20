@@ -1351,3 +1351,185 @@ footer p {
     transition: none;
   }
 }
+
+
+/* ==========================================
+   FULLSCREEN IPHONE STYLE PIN SCREEN
+========================================== */
+
+#memberPinDialog {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  height: 100dvh;
+  max-height: none;
+
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+
+  overflow: hidden;
+
+  background:
+    radial-gradient(
+      circle at 50% 15%,
+      #53647755,
+      transparent 40%
+    ),
+    linear-gradient(
+      160deg,
+      #18232e,
+      #080c12 75%
+    );
+
+  color: white;
+
+  box-shadow: none;
+
+  backdrop-filter: blur(35px);
+  -webkit-backdrop-filter: blur(35px);
+}
+
+#memberPinDialog::backdrop {
+  background: #080c12;
+  backdrop-filter: blur(25px);
+  -webkit-backdrop-filter: blur(25px);
+}
+
+#memberPinDialog .pin-content {
+  width: 100%;
+  height: 100%;
+  min-height: 100%;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+
+  padding:
+    max(env(safe-area-inset-top), 35px)
+    24px
+    max(env(safe-area-inset-bottom), 30px);
+
+  overflow-y: auto;
+}
+
+#memberPinDialog .eyebrow {
+  margin-bottom: 15px;
+  font-size: 10px;
+  letter-spacing: .3em;
+  color: #b9c9dc;
+}
+
+#memberPinDialog h2 {
+  font-size: 31px;
+  font-weight: 400;
+  letter-spacing: -.05em;
+}
+
+#memberPinDialog .pin-description {
+  margin: 13px 0 35px;
+  font-size: 13px;
+  color: #d0d9e3;
+}
+
+/* PIN INDICATORS */
+
+#memberPinDialog .pin-dots {
+  gap: 22px;
+  margin: 0 0 48px;
+}
+
+#memberPinDialog .pin-dots span {
+  width: 13px;
+  height: 13px;
+  min-width: 13px;
+  min-height: 13px;
+  max-width: 13px;
+  max-height: 13px;
+  flex: 0 0 13px;
+
+  border-radius: 50%;
+  border: 1px solid #ffffffb0;
+  background: #ffffff0c;
+}
+
+#memberPinDialog .pin-dots span.active {
+  background: #fff;
+  box-shadow: 0 0 16px #b9d9ff;
+}
+
+/* IPHONE NUMERIC KEYPAD */
+
+#memberPinDialog .pin-keypad {
+  width: min(100%, 330px);
+  max-width: 330px;
+
+  grid-template-columns: repeat(3, 1fr);
+  gap: 18px 15px;
+  margin: 0 auto;
+}
+
+#memberPinDialog .pin-keypad button {
+  width: 100%;
+  max-width: 82px;
+  aspect-ratio: 1;
+
+  border-radius: 50%;
+  border: 1px solid #ffffff48;
+
+  background:
+    radial-gradient(
+      circle at 30% 20%,
+      #ffffff40,
+      transparent 60%
+    ),
+    #ffffff12;
+
+  color: white;
+  font-size: 29px;
+  font-weight: 300;
+
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+
+  box-shadow:
+    inset 0 1px 2px #ffffff50,
+    0 8px 22px #0004;
+}
+
+#memberPinDialog .pin-keypad button:active {
+  transform: scale(.9);
+  background: #ffffff38;
+}
+
+/* ERROR MESSAGE */
+
+#memberPinDialog .pin-error {
+  min-height: 24px;
+  margin-top: 28px;
+  color: #ffd6d6;
+  font-size: 12px;
+  text-align: center;
+}
+
+/* SMALL PHONES */
+
+@media (max-width: 380px) {
+  #memberPinDialog .pin-content {
+    padding-left: 18px;
+    padding-right: 18px;
+  }
+
+  #memberPinDialog .pin-keypad {
+    max-width: 285px;
+    gap: 13px;
+  }
+
+  #memberPinDialog .pin-keypad button {
+    max-width: 74px;
+  }
+}
