@@ -3,7 +3,7 @@
 // OUR 2026 — MEMORY ARCHIVE
 // Complete App Script
 // Monthly Archive + Personal PIN
-// Mobile Back Navigation
+// Memory Slideshow + Mobile Back Navigation
 // ==========================================
 
 const SUPABASE_URL = 'https://lmxawonklhpirubvcero.supabase.co';
@@ -50,6 +50,9 @@ let activeLetter = null;
 let media = [];
 let letters = [];
 
+let slideshowIndex = 0;
+let slideshowTimer = null;
+
 // ==========================================
 // ELEMENTS
 // ==========================================
@@ -70,6 +73,9 @@ const elements = {
   mediaGrid: $('#mediaGrid'),
   selectedMonthLabel: $('#selectedMonthLabel'),
   backToMonths: $('#backToMonths'),
+
+  slideshow: $('#memorySlideshow'),
+  slideshowTrack: $('#slideshowTrack'),
 
   showUpload: $('#showUpload'),
   uploadDialog: $('#uploadDialog'),
@@ -391,9 +397,11 @@ function requestMemberPin() {
 // ==========================================
 
 async function unlock() {
-  if (elements.openArchive) {
-    elements.openArchive.disabled = true;
+  if (!elements.openArchive || elements.openArchive.dataset.loading === 'true') {
+    return;
   }
+
+  elements.openArchive.dataset.loading = 'true';
 
   try {
     const { data: sessionData, error: sessionError } =
@@ -427,7 +435,6 @@ async function unlock() {
 
     await loadAll();
 
-    // 로그인 후 앱 첫 화면을 기록
     pushArchiveState('home');
 
   } catch (error) {
@@ -440,12 +447,19 @@ async function unlock() {
 
   } finally {
     if (elements.openArchive) {
-      elements.openArchive.disabled = false;
+      delete elements.openArchive.dataset.loading;
     }
   }
 }
 
 elements.openArchive?.addEventListener('click', unlock);
+
+elements.openArchive?.addEventListener('keydown', (event) => {
+  if (event.key === 'Enter' || event.key === ' ') {
+    event.preventDefault();
+    unlock();
+  }
+});
 
 // ==========================================
 // ADMIN UI
@@ -516,7 +530,6 @@ function openMonth(month) {
 
   renderMedia();
 
-  // 월별 사진 화면 진입 기록
   pushArchiveState('media');
 }
 
@@ -563,6 +576,7 @@ async function loadMedia() {
   }));
 
   renderMedia();
+  renderSlideshow();
 }
 
 // ==========================================
@@ -650,6 +664,84 @@ function renderMedia() {
         deleteMemory(button.dataset.delete);
       });
     });
+  }
+}
+
+// ==========================================
+// MEMORY SLIDESHOW
+// ==========================================
+
+function stopSlideshow() {
+  if (slideshowTimer) {
+    clearInterval(slideshowTimer);
+    slideshowTimer = null;
+  }
+}
+
+function renderSlideshow() {
+  const track = elements.slideshowTrack;
+
+  if (!track) return;
+
+  stopSlideshow();
+
+  const items = media.filter((item) => {
+    return Boolean(item.signed_url);
+  });
+
+  if (items.length === 0) {
+    slideshowIndex = 0;
+
+    track.innerHTML = `
+      <div class="slideshow-empty">
+        우리의 사진이 이곳에 모일 거예요.
+      </div>
+    `;
+
+    setText($('#slideshowCounter'), '01 / 01');
+    return;
+  }
+
+  slideshowIndex = slideshowIndex % items.length;
+
+  function showCurrentSlide() {
+    const item = items[slideshowIndex];
+    const isVideo = item.mime_type?.startsWith('video/');
+
+    if (isVideo) {
+      track.innerHTML = `
+        <video
+          class="slideshow-media"
+          src="${escapeHtml(item.signed_url)}"
+          autoplay
+          muted
+          playsinline
+          loop
+        ></video>
+      `;
+    } else {
+      track.innerHTML = `
+        <img
+          class="slideshow-media"
+          src="${escapeHtml(item.signed_url)}"
+          alt="${escapeHtml(item.caption || '우리의 추억')}"
+        >
+      `;
+    }
+
+    setText(
+      $('#slideshowCounter'),
+      `${String(slideshowIndex + 1).padStart(2, '0')} / ${String(items.length).padStart(2, '0')}`
+    );
+  }
+
+  showCurrentSlide();
+
+  if (items.length > 1) {
+    slideshowTimer = setInterval(() => {
+      slideshowIndex = (slideshowIndex + 1) % items.length;
+      showCurrentSlide();
+    }, 5000);
   }
 }
 
@@ -918,7 +1010,6 @@ function openLetter(position) {
   if (!elements.letterDialog?.open) {
     elements.letterDialog?.showModal();
 
-    // 편지를 열었을 때 기록
     pushArchiveState('letter');
   }
 }
@@ -938,8 +1029,6 @@ elements.letterDialog?.addEventListener('click', (event) => {
   }
 });
 
-// X 버튼 또는 저장으로 닫힌 경우에도
-// 편지 화면의 기록을 정리
 elements.letterDialog?.addEventListener('close', () => {
   if (
     history.state?.our2026 &&
@@ -1049,7 +1138,6 @@ elements.backToLock?.addEventListener('click', () => {
 window.addEventListener('popstate', (event) => {
   const state = event.state;
 
-  // 이전 화면이 편지 목록이 있는 메인 화면인 경우
   if (state?.our2026 && state.view === 'home') {
     closeLetterWithoutHistory();
 
@@ -1064,7 +1152,6 @@ window.addEventListener('popstate', (event) => {
     return;
   }
 
-  // 이전 화면이 월별 사진 화면인 경우
   if (state?.our2026 && state.view === 'media') {
     closeLetterWithoutHistory();
 
@@ -1076,7 +1163,6 @@ window.addEventListener('popstate', (event) => {
     return;
   }
 
-  // 이전 화면이 잠금화면인 경우
   if (state?.our2026 && state.view === 'locked') {
     closeLetterWithoutHistory();
 
@@ -1091,7 +1177,6 @@ window.addEventListener('popstate', (event) => {
     return;
   }
 
-  // 앱 밖으로 나가려는 뒤로가기는 잠금화면으로 연결
   if (elements.app && !elements.app.classList.contains('hidden')) {
     closeLetterWithoutHistory();
 
