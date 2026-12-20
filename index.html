@@ -1,3 +1,4 @@
+
 <!doctype html>
 <html lang="ko">
 <head>
@@ -6,164 +7,139 @@
   <meta name="theme-color" content="#090b0d">
   <meta name="description" content="우리의 2026년, 함께한 순간을 모아둔 추억 아카이브">
   <title>OUR 2026 — 추억 아카이브</title>
+
   <link rel="stylesheet" href="style.css">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
+
 <body>
 
+  <!-- 잠금 화면 -->
   <main id="lockScreen" class="lock-screen">
-    <div class="lock-shade"></div>
-    <img class="lock-photo" src="assets/team-photo.jpg" alt="체육국 친구들의 단체사진">
-
-    <div class="lock-top">
-      <div id="lockDate">12월 31일 목요일</div>
-      <div id="lockTime">20:26</div>
-    </div>
-
-    <button class="notification" id="openArchive" aria-label="추억 아카이브 열기">
-      <div class="noti-head">
-        <span class="noti-app">●</span>
-        <b>메시지</b>
-        <small>지금</small>
-      </div>
-      <div class="noti-title">우리의 2026</div>
-      <div class="noti-copy">
-        올해 우리가 함께한 순간들이 도착했어요. 눌러서 추억을 확인해 보세요.
-      </div>
-    </button>
-
-    <div class="lock-bottom">
-      <div class="home-indicator"></div>
+    <div class="lock-content">
+      <span class="eyebrow">OUR 2026</span>
+      <h1>MEMORY<br>ARCHIVE</h1>
+      <p>우리의 소중한 순간을 기록하는 공간</p>
+      <button id="openArchive" class="primary-button">아카이브 열기</button>
     </div>
   </main>
 
+  <!-- 메인 앱 -->
   <div id="app" class="app hidden">
 
     <header class="hero">
-      <div class="hero-image"></div>
-      <div class="hero-overlay"></div>
-
-      <div class="hero-nav">
-        <span>OUR ARCHIVE</span>
-        <span>2026 · FILM LOG</span>
-      </div>
-
-      <div class="hero-copy">
-        <p>THE YEAR WE SHARED</p>
-        <h1>OUR<br>2026</h1>
-        <span>체육국과 함께한 순간들</span>
+      <div class="hero-top">
+        <span>OUR 2026</span>
+        <span>MEMORY ARCHIVE</span>
       </div>
     </header>
 
+    <!-- 소개 문구 -->
     <section class="intro">
       <span class="eyebrow">A YEAR IN MOMENTS</span>
+
       <h2>우리의 장면을<br>다시 꺼내보는 곳</h2>
+
       <p>사진과 영상으로 올해의 순간을 차곡차곡 모아보세요.</p>
+
+      <!-- 자동 사진 슬라이드쇼 -->
+      <div class="memory-slideshow" id="memorySlideshow">
+        <div class="slideshow-track" id="slideshowTrack">
+          <div class="slideshow-empty">
+            우리의 사진이 이곳에 모일 거예요.
+          </div>
+        </div>
+
+        <div class="slideshow-caption">
+          <span>OUR MOMENTS</span>
+          <span id="slideshowCounter">01 / 01</span>
+        </div>
+      </div>
     </section>
 
+    <!-- 월별 아카이브 -->
     <section class="archive-section">
 
       <div class="section-heading">
         <div>
-          <span class="eyebrow">MEMORY BOX</span>
-          <h2 id="archiveHeading">추억 보관함</h2>
+          <span class="eyebrow">THE ARCHIVE</span>
+          <h2>Monthly Archive</h2>
         </div>
-
-        <button class="text-button hidden" id="showUpload">
-          ＋ 추억 추가
-        </button>
       </div>
 
       <div id="monthView">
         <div class="month-grid" id="monthGrid"></div>
       </div>
 
+      <!-- 사진 앨범 화면 -->
       <div id="mediaView" class="hidden">
-        <div class="month-toolbar">
-          <button id="backToMonths" class="text-button">← 월 목록</button>
-          <span id="selectedMonthLabel"></span>
+        <div class="media-header">
+          <button id="backToMonths" class="back-button">← 돌아가기</button>
+          <h2 id="currentMonthTitle"></h2>
         </div>
 
-        <div id="mediaGrid" class="media-grid">
-          <div class="empty-state">
-            아직 모인 추억이 없어요.
-          </div>
-        </div>
+        <div id="mediaGrid" class="media-grid"></div>
       </div>
 
     </section>
 
-    <section class="letters-section">
-      <span class="eyebrow">A LITTLE LETTER</span>
-      <h2>오래도록 기억하고 싶은 체육국에게.</h2>
-      <div id="letterList" class="letter-list"></div>
+    <!-- 편지 목록 -->
+    <section class="letter-section">
+      <div class="section-heading">
+        <div>
+          <span class="eyebrow">A LITTLE MESSAGE</span>
+          <h2>Letters</h2>
+        </div>
+      </div>
+
+      <div id="letterList"></div>
     </section>
 
-    <footer>
-      <span>OUR 2026 ARCHIVE</span>
-      <p>우리가 함께한 모든 순간은 오래도록 여기.</p>
-      <button id="backToLock" class="text-button">처음 화면으로</button>
+    <!-- 하단 -->
+    <footer class="footer">
+      <span>OUR 2026</span>
+      <p>All our moments, kept here.</p>
     </footer>
 
   </div>
 
+  <!-- 사진 업로드 창 -->
   <dialog id="uploadDialog" class="modal">
-    <form id="uploadForm">
-      <button type="button" class="modal-close" data-close="uploadDialog">×</button>
+    <div class="modal-content">
+      <button class="modal-close" id="closeUpload">×</button>
 
       <span class="eyebrow">ADD A MEMORY</span>
       <h2>추억 추가하기</h2>
 
-      <label>
-        저장할 월
-        <select id="mediaMonth" required></select>
-      </label>
+      <label for="mediaFile">사진 선택</label>
+      <input
+        type="file"
+        id="mediaFile"
+        accept="image/*"
+      >
 
-      <label>
-        사진 또는 영상
-        <input id="mediaFile" type="file" accept="image/*,video/*" required>
-      </label>
+      <label for="mediaCaption">짧은 기록</label>
+      <textarea
+        id="mediaCaption"
+        placeholder="이 순간을 기록해 보세요."
+      ></textarea>
 
-      <label>
-        짧은 설명
-        <input id="mediaCaption" maxlength="100" placeholder="이날의 한 줄 기록">
-      </label>
-
-      <p class="hint">관리자만 사진과 영상을 추가하거나 삭제할 수 있어요.</p>
-
-      <button class="primary-button" type="submit">추억 올리기</button>
-      <p id="uploadStatus" class="status"></p>
-    </form>
+      <button id="submitUpload" class="primary-button">
+        업로드하기
+      </button>
+    </div>
   </dialog>
 
+  <!-- 편지 창 -->
   <dialog id="letterDialog" class="modal">
-    <form id="letterForm">
-      <button type="button" class="modal-close" data-close="letterDialog">×</button>
-
-      <span class="eyebrow">A LETTER FOR YOU</span>
-      <h2 id="letterHeading">너에게</h2>
-
-      <label>
-        받는 사람 이름
-        <input id="letterRecipient" maxlength="40" placeholder="친구 이름 또는 별명">
-      </label>
-
-      <label>
-        편지 내용
-        <textarea id="letterBody" rows="8" placeholder="함께한 시간에 대한 마음을 적어주세요."></textarea>
-      </label>
-
-      <label>
-        편지 수정 비밀번호
-        <input id="letterPin" type="password" inputmode="numeric" maxlength="12"
-          placeholder="편지 작성자만 알고 있는 번호">
-      </label>
-
-      <button class="primary-button" type="submit">편지 저장</button>
-      <p id="letterStatus" class="status"></p>
-    </form>
+    <div class="letter-paper">
+      <button class="modal-close" id="closeLetter">×</button>
+      <div id="letterBody"></div>
+    </div>
   </dialog>
 
-  <script src="app.js?v=3"></script>
+  <!-- 앱 스크립트 -->
+  <script src="app.js?v=4"></script>
+
 </body>
 </html>
