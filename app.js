@@ -3,6 +3,7 @@
 // OUR 2026 — MEMORY ARCHIVE
 // Complete App Script
 // Monthly Archive + Personal PIN
+// Mobile Back Navigation
 // ==========================================
 
 const SUPABASE_URL = 'https://lmxawonklhpirubvcero.supabase.co';
@@ -133,6 +134,47 @@ function getMemoryMonth(item) {
   if (!item.created_at) return null;
 
   return new Date(item.created_at).getMonth() + 1;
+}
+
+// ==========================================
+// INTERNAL NAVIGATION HISTORY
+// ==========================================
+
+function pushArchiveState(view) {
+  history.pushState(
+    {
+      our2026: true,
+      view
+    },
+    '',
+    location.href
+  );
+}
+
+function closeLetterWithoutHistory() {
+  if (elements.letterDialog?.open) {
+    elements.letterDialog.close();
+  }
+}
+
+function showArchiveHome() {
+  activeMonth = null;
+
+  setVisible(elements.mediaView, false);
+  setVisible(elements.monthView, true);
+  setVisible(elements.app, true);
+  setVisible(elements.lockScreen, false);
+}
+
+function showMediaView() {
+  if (activeMonth === null) return;
+
+  setVisible(elements.monthView, false);
+  setVisible(elements.mediaView, true);
+
+  setText(elements.selectedMonthLabel, `${activeMonth}월`);
+
+  renderMedia();
 }
 
 // ==========================================
@@ -385,6 +427,9 @@ async function unlock() {
 
     await loadAll();
 
+    // 로그인 후 앱 첫 화면을 기록
+    pushArchiveState('home');
+
   } catch (error) {
     console.error('Login error:', error);
 
@@ -470,6 +515,9 @@ function openMonth(month) {
   }
 
   renderMedia();
+
+  // 월별 사진 화면 진입 기록
+  pushArchiveState('media');
 }
 
 function returnToMonths() {
@@ -479,7 +527,13 @@ function returnToMonths() {
   setVisible(elements.monthView, true);
 }
 
-elements.backToMonths?.addEventListener('click', returnToMonths);
+elements.backToMonths?.addEventListener('click', () => {
+  if (history.state?.our2026 && history.state.view === 'media') {
+    history.back();
+  } else {
+    returnToMonths();
+  }
+});
 
 // ==========================================
 // LOAD MEDIA
@@ -861,8 +915,39 @@ function openLetter(position) {
 
   setText(elements.letterStatus, '');
 
-  elements.letterDialog?.showModal();
+  if (!elements.letterDialog?.open) {
+    elements.letterDialog?.showModal();
+
+    // 편지를 열었을 때 기록
+    pushArchiveState('letter');
+  }
 }
+
+// ==========================================
+// LETTER DIALOG CLOSE
+// ==========================================
+
+elements.letterDialog?.addEventListener('cancel', (event) => {
+  event.preventDefault();
+  elements.letterDialog.close();
+});
+
+elements.letterDialog?.addEventListener('click', (event) => {
+  if (event.target === elements.letterDialog) {
+    elements.letterDialog.close();
+  }
+});
+
+// X 버튼 또는 저장으로 닫힌 경우에도
+// 편지 화면의 기록을 정리
+elements.letterDialog?.addEventListener('close', () => {
+  if (
+    history.state?.our2026 &&
+    history.state.view === 'letter'
+  ) {
+    history.back();
+  }
+});
 
 // ==========================================
 // SAVE LETTER
@@ -937,10 +1022,96 @@ elements.letterForm?.addEventListener('submit', async (event) => {
 // ==========================================
 
 elements.backToLock?.addEventListener('click', () => {
+  closeLetterWithoutHistory();
+
   activeMonth = null;
+
+  setVisible(elements.mediaView, false);
+  setVisible(elements.monthView, true);
 
   setVisible(elements.app, false);
   setVisible(elements.lockScreen, true);
+
+  history.replaceState(
+    {
+      our2026: true,
+      view: 'locked'
+    },
+    '',
+    location.href
+  );
+});
+
+// ==========================================
+// PHONE / BROWSER BACK BUTTON
+// ==========================================
+
+window.addEventListener('popstate', (event) => {
+  const state = event.state;
+
+  // 이전 화면이 편지 목록이 있는 메인 화면인 경우
+  if (state?.our2026 && state.view === 'home') {
+    closeLetterWithoutHistory();
+
+    activeMonth = null;
+
+    setVisible(elements.mediaView, false);
+    setVisible(elements.monthView, true);
+
+    setVisible(elements.app, true);
+    setVisible(elements.lockScreen, false);
+
+    return;
+  }
+
+  // 이전 화면이 월별 사진 화면인 경우
+  if (state?.our2026 && state.view === 'media') {
+    closeLetterWithoutHistory();
+
+    setVisible(elements.app, true);
+    setVisible(elements.lockScreen, false);
+
+    showMediaView();
+
+    return;
+  }
+
+  // 이전 화면이 잠금화면인 경우
+  if (state?.our2026 && state.view === 'locked') {
+    closeLetterWithoutHistory();
+
+    activeMonth = null;
+
+    setVisible(elements.mediaView, false);
+    setVisible(elements.monthView, true);
+
+    setVisible(elements.app, false);
+    setVisible(elements.lockScreen, true);
+
+    return;
+  }
+
+  // 앱 밖으로 나가려는 뒤로가기는 잠금화면으로 연결
+  if (elements.app && !elements.app.classList.contains('hidden')) {
+    closeLetterWithoutHistory();
+
+    activeMonth = null;
+
+    setVisible(elements.mediaView, false);
+    setVisible(elements.monthView, true);
+
+    setVisible(elements.app, false);
+    setVisible(elements.lockScreen, true);
+
+    history.pushState(
+      {
+        our2026: true,
+        view: 'locked'
+      },
+      '',
+      location.href
+    );
+  }
 });
 
 // ==========================================
