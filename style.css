@@ -842,3 +842,512 @@ footer p {
     box-shadow: 0 0 70px #000;
   }
 }
+
+
+/* ==========================================
+   OUR 2026 — FINAL DESIGN UPDATE
+   iOS 26 Liquid Glass + Luxury Letter Paper
+   기존 기능 및 레이아웃 유지
+========================================== */
+
+
+/* ==========================================
+   1. LOCK SCREEN — LIQUID GLASS CLOCK
+========================================== */
+
+.lock-top {
+  isolation: isolate;
+}
+
+.lock-top::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  top: -22px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(78vw, 340px);
+  height: 172px;
+  border-radius: 48px;
+
+  background:
+    radial-gradient(
+      ellipse at 25% 12%,
+      #ffffff55,
+      transparent 42%
+    ),
+    radial-gradient(
+      ellipse at 85% 90%,
+      #a8c9e944,
+      transparent 50%
+    ),
+    linear-gradient(
+      145deg,
+      #ffffff20,
+      #ffffff08 55%,
+      #c4d8ed18
+    );
+
+  border: 1px solid #ffffff35;
+
+  backdrop-filter: blur(22px) saturate(160%);
+  -webkit-backdrop-filter: blur(22px) saturate(160%);
+
+  box-shadow:
+    inset 0 1px 2px #ffffff65,
+    inset 0 -12px 25px #ffffff08,
+    0 15px 45px #0003;
+}
+
+.lock-top div:first-child {
+  position: relative;
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: .04em;
+  color: #ffffffed;
+  text-shadow: 0 2px 12px #0005;
+}
+
+.lock-top div:last-child {
+  position: relative;
+  font-size: clamp(68px, 19vw, 94px);
+  font-weight: 300;
+  letter-spacing: -.075em;
+  line-height: 1.12;
+
+  color: #ffffff;
+  text-shadow:
+    0 2px 3px #ffffff35,
+    0 5px 25px #0005;
+}
+
+
+/* ==========================================
+   2. LOCK SCREEN — GLASS NOTIFICATION
+========================================== */
+
+.notification {
+  padding: 17px 18px;
+  border-radius: 25px;
+
+  background:
+    radial-gradient(
+      ellipse at 15% 0%,
+      #ffffff32,
+      transparent 55%
+    ),
+    linear-gradient(
+      135deg,
+      #ffffff25,
+      #ffffff0c 60%,
+      #c9ddf01c
+    );
+
+  border: 1px solid #ffffff48;
+
+  backdrop-filter: blur(30px) saturate(180%);
+  -webkit-backdrop-filter: blur(30px) saturate(180%);
+
+  box-shadow:
+    inset 0 1px 2px #ffffff55,
+    inset 0 -8px 20px #ffffff08,
+    0 12px 35px #0004;
+}
+
+.noti-head {
+  color: #f1f3f6;
+  font-size: 11px;
+  letter-spacing: .02em;
+}
+
+.noti-app {
+  color: #a8d4ff;
+  font-weight: 600;
+}
+
+.noti-title {
+  color: #fff;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.noti-copy {
+  color: #f1f2f4;
+  font-size: 13px;
+  line-height: 1.65;
+}
+
+
+/* ==========================================
+   3. PERSONAL PIN — IOS LIQUID GLASS
+========================================== */
+
+#memberPinDialog {
+  border: 1px solid #ffffff50;
+  border-radius: 34px;
+
+  background:
+    radial-gradient(
+      ellipse at 20% 0%,
+      #ffffff26,
+      transparent 48%
+    ),
+    radial-gradient(
+      ellipse at 100% 100%,
+      #9cb9df20,
+      transparent 50%
+    ),
+    linear-gradient(
+      145deg,
+      #303943eF,
+      #111820f5 65%,
+      #19232cf5
+    );
+
+  backdrop-filter: blur(35px) saturate(180%);
+  -webkit-backdrop-filter: blur(35px) saturate(180%);
+
+  box-shadow:
+    inset 0 1px 2px #ffffff55,
+    inset 0 -15px 30px #0002,
+    0 25px 80px #0009;
+}
+
+#memberPinDialog .pin-content {
+  padding: 32px 23px 27px;
+}
+
+#memberPinDialog .eyebrow {
+  color: #c8d9ec;
+  letter-spacing: .25em;
+  font-size: 9px;
+}
+
+#memberPinDialog h2 {
+  color: #fff;
+  font-size: 26px;
+  font-weight: 500;
+  letter-spacing: -.04em;
+}
+
+#memberPinDialog .pin-description {
+  color: #d3dce6;
+  font-size: 12px;
+}
+
+
+/* PIN DOTS — GLASS PEARLS */
+
+#memberPinDialog .pin-dots {
+  gap: 17px;
+  margin: 7px 0 25px;
+}
+
+#memberPinDialog .pin-dots span {
+  width: 12px;
+  height: 12px;
+  min-width: 12px;
+  min-height: 12px;
+  max-width: 12px;
+  max-height: 12px;
+  flex: 0 0 12px;
+
+  border-radius: 50%;
+  border: 1px solid #ffffffa0;
+
+  background:
+    radial-gradient(
+      circle at 30% 25%,
+      #ffffff55,
+      transparent 55%
+    ),
+    #ffffff0b;
+
+  box-shadow:
+    inset 0 1px 2px #ffffff35,
+    0 2px 8px #0003;
+
+  transition:
+    background .2s ease,
+    box-shadow .2s ease,
+    transform .2s ease;
+}
+
+#memberPinDialog .pin-dots span.active {
+  background:
+    radial-gradient(
+      circle at 30% 25%,
+      #ffffff,
+      #e8f4ff 45%,
+      #9dc7ee
+    );
+
+  border-color: #fff;
+
+  box-shadow:
+    0 0 8px #ffffffa0,
+    0 0 20px #a9d3ff75;
+
+  transform: scale(1.08);
+}
+
+
+/* ROUND GLASS KEYPAD */
+
+#memberPinDialog .pin-keypad {
+  gap: 13px;
+  max-width: 270px;
+}
+
+#memberPinDialog .pin-keypad button {
+  width: 100%;
+  max-width: 75px;
+  aspect-ratio: 1;
+
+  border-radius: 50%;
+  border: 1px solid #ffffff45;
+
+  background:
+    radial-gradient(
+      circle at 30% 20%,
+      #ffffff3d,
+      transparent 55%
+    ),
+    linear-gradient(
+      145deg,
+      #ffffff20,
+      #ffffff09
+    );
+
+  color: #fff;
+  font-size: 25px;
+  font-weight: 400;
+
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+
+  box-shadow:
+    inset 0 1px 2px #ffffff55,
+    inset 0 -5px 12px #0002,
+    0 5px 15px #0004;
+
+  transition:
+    transform .15s ease,
+    background .15s ease,
+    box-shadow .15s ease;
+}
+
+#memberPinDialog .pin-keypad button:active {
+  transform: scale(.91);
+
+  background:
+    radial-gradient(
+      circle at 30% 20%,
+      #ffffff75,
+      transparent 65%
+    ),
+    #ffffff35;
+
+  box-shadow:
+    inset 0 1px 3px #ffffff80,
+    0 0 20px #ffffff25;
+}
+
+#memberPinDialog .pin-keypad button:disabled {
+  opacity: .35;
+}
+
+#memberPinDialog .pin-error {
+  color: #f1d4d4;
+}
+
+
+/* ==========================================
+   4. LETTER — LUXURY CREAM PAPER
+========================================== */
+
+#letterDialog {
+  background:
+    radial-gradient(
+      ellipse at 10% 0%,
+      #fffef8,
+      transparent 65%
+    ),
+    linear-gradient(
+      145deg,
+      #f5eddd,
+      #eee2cd
+    );
+
+  border: 1px solid #d6c8ae;
+  border-radius: 22px;
+
+  color: #453a30;
+
+  box-shadow:
+    inset 0 1px 3px #ffffff,
+    0 20px 65px #0008;
+}
+
+#letterDialog #letterHeading {
+  color: #46392e;
+  font-family: Georgia, 'Noto Sans KR', serif;
+  font-weight: 500;
+  letter-spacing: -.04em;
+}
+
+#letterDialog .modal-close {
+  color: #786653;
+}
+
+#letterDialog label {
+  color: #695947;
+}
+
+
+/* THE ACTUAL LETTER PAPER */
+
+#letterDialog #letterBody {
+  color: #44382d;
+
+  background-color: #f9f3e7;
+
+  background-image:
+    radial-gradient(
+      ellipse at 15% 10%,
+      #ffffffa0,
+      transparent 65%
+    ),
+    radial-gradient(
+      ellipse at 85% 90%,
+      #d9c8a72a,
+      transparent 60%
+    ),
+    repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent 31px,
+      #a88e7020 32px
+    );
+
+  border: 1px solid #dfd0b7;
+  border-radius: 5px;
+
+  box-shadow:
+    inset 0 2px 8px #9b80501a,
+    0 3px 12px #6b533012;
+
+  font-family: 'Noto Sans KR', serif;
+  font-size: 14px;
+  line-height: 2;
+
+  padding: 23px 19px;
+  letter-spacing: .015em;
+}
+
+#letterDialog #letterBody:read-only {
+  color: #44382d;
+
+  background-color: #f9f3e7;
+
+  background-image:
+    radial-gradient(
+      ellipse at 15% 10%,
+      #ffffffa0,
+      transparent 65%
+    ),
+    radial-gradient(
+      ellipse at 85% 90%,
+      #d9c8a72a,
+      transparent 60%
+    ),
+    repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent 31px,
+      #a88e7020 32px
+    );
+
+  border: 1px solid #dfd0b7;
+
+  box-shadow:
+    inset 0 2px 8px #9b80501a,
+    0 3px 12px #6b533012;
+}
+
+
+/* LETTER INPUTS */
+
+#letterDialog input {
+  background: #fffaf0;
+  color: #453a30;
+  border: 1px solid #d8c9b1;
+  border-radius: 7px;
+}
+
+#letterDialog input::placeholder {
+  color: #a99983;
+}
+
+#letterDialog .primary-button {
+  background: #4a4035;
+  color: #fff9ef;
+  border-radius: 8px;
+}
+
+#letterDialog .hint,
+#letterDialog .status {
+  color: #806e59;
+}
+
+
+/* ==========================================
+   5. MOBILE ADJUSTMENTS
+========================================== */
+
+@media (max-width: 480px) {
+
+  .lock-top::before {
+    width: 80vw;
+    height: 165px;
+    border-radius: 42px;
+  }
+
+  .notification {
+    border-radius: 23px;
+    padding: 16px;
+  }
+
+  #memberPinDialog {
+    width: min(88%, 360px);
+    border-radius: 32px;
+  }
+
+  #memberPinDialog .pin-keypad {
+    max-width: 255px;
+    gap: 10px;
+  }
+
+  #memberPinDialog .pin-keypad button {
+    max-width: 72px;
+  }
+
+  #letterDialog {
+    border-radius: 19px;
+  }
+
+  #letterDialog #letterBody {
+    padding: 19px 15px;
+    line-height: 2;
+  }
+}
+
+
+/* REDUCED MOTION ACCESSIBILITY */
+
+@media (prefers-reduced-motion: reduce) {
+  #memberPinDialog .pin-dots span,
+  #memberPinDialog .pin-keypad button {
+    transition: none;
+  }
+}
