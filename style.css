@@ -1714,3 +1714,7 @@ footer p {
   letter-spacing: .15em;
   pointer-events: none;
 }
+
+.letter-pin-label-text {
+  display: none;
+}
