@@ -1600,3 +1600,19 @@ footer p {
   color: #cbd5e1;
   letter-spacing: .02em;
 }
+
+
+
+/* LETTER LIST — NAME ONLY */
+
+.letter-number {
+  display: none !important;
+}
+
+.letter-card,
+.letter-item {
+  justify-content: flex-start;
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: .02em;
+}
