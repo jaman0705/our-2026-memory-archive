@@ -1579,3 +1579,24 @@ footer p {
 .noti-copy {
   text-align: left;
 }
+
+
+/* PIN SCREEN — HIDE NAME & CHANGE GUIDE */
+
+#memberPinDialog .pin-content h2 {
+  display: none !important;
+}
+
+#memberPinDialog .pin-description {
+  font-size: 0 !important;
+  margin: 8px 0 30px !important;
+}
+
+#memberPinDialog .pin-description::after {
+  content: "생일 4자리를 입력해주세요";
+  display: block;
+  font-size: 11px;
+  line-height: 1.6;
+  color: #cbd5e1;
+  letter-spacing: .02em;
+}
