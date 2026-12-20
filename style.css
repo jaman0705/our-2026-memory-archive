@@ -1617,32 +1617,39 @@ footer p {
   letter-spacing: .02em;
 }
 
-/* 받는 사람 편지 화면에서 불필요한 제목 및 입력 항목 숨기기 */
+/* LETTER DIALOG — DISPLAY FIX */
 
-/* 편지 상단 제목 */
+/* 편지 내용은 항상 표시 */
+#letterDialog #letterBody {
+  display: block !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+}
+
+/* 편지 내용이 들어 있는 label도 표시 */
+#letterDialog label:has(#letterBody) {
+  display: flex !important;
+  visibility: visible !important;
+}
+
+/* 제목과 닫기 버튼 숨기기 */
 #letterDialog .modal-close,
 #letterDialog .eyebrow,
 #letterDialog #letterHeading {
   display: none !important;
 }
 
-/* 받는 사람 이름 입력 영역 */
-#letterDialog #letterRecipient,
-#letterDialog #letterRecipient + label {
-  display: none !important;
-}
-
-/* 편지 내용 라벨 */
+/* 편지 내용 라벨의 안내 글씨만 숨기기 */
 #letterDialog label:has(#letterBody) {
-  display: none !important;
+  font-size: 0 !important;
 }
 
-/* 수정 비밀번호 입력 영역 */
+/* 편지 본문은 원래 글씨 크기로 표시 */
+#letterDialog #letterBody {
+  font-size: 14px !important;
+}
+
+/* 수정 비밀번호 입력란 숨기기 */
 #letterDialog input[type="password"] {
-  display: none !important;
-}
-
-/* 편지지 제목 영역 간격 정리 */
-#letterDialog .modal-header {
   display: none !important;
 }
