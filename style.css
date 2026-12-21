@@ -1744,3 +1744,36 @@ footer p {
     animation: none;
   }
 }
+
+
+
+/* ==========================================
+   LOCK SCREEN — CLOCK & DATE FINAL FIX
+========================================== */
+
+.lock-top {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  gap: 5px;
+}
+
+/* 날짜: 위쪽, 작은 글씨 */
+#lockDate {
+  order: 1;
+  font-size: 15px !important;
+  font-weight: 400 !important;
+  line-height: 1.5 !important;
+  letter-spacing: .04em !important;
+  color: #ffffffed !important;
+}
+
+/* 시계: 아래쪽, 큰 글씨 */
+#lockTime {
+  order: 2;
+  font-size: clamp(68px, 19vw, 94px) !important;
+  font-weight: 300 !important;
+  line-height: 1.12 !important;
+  letter-spacing: -.075em !important;
+  color: #ffffff !important;
+}
