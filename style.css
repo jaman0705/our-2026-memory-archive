@@ -1970,3 +1970,38 @@ footer p {
     font-size: 14px !important;
   }
 }
+
+
+/* ==========================================
+   OUR 2026 — AUTO PHOTO RATIO
+   사진 원본 비율에 맞춰 슬라이드 창 변경
+========================================== */
+
+.memory-slideshow {
+  width: 100%;
+  aspect-ratio: auto !important;
+  height: auto !important;
+  min-height: 0;
+  overflow: hidden;
+  transition: height .45s ease;
+}
+
+.slideshow-track {
+  width: 100%;
+  height: auto !important;
+  aspect-ratio: auto !important;
+  overflow: hidden;
+}
+
+.slideshow-track img,
+.slideshow-track video,
+.slideshow-track .slideshow-media {
+  position: relative !important;
+  inset: auto !important;
+  display: block;
+  width: 100%;
+  height: auto !important;
+  max-height: 75vh;
+  object-fit: contain !important;
+  object-position: center;
+}
