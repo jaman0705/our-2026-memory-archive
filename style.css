@@ -2005,3 +2005,14 @@ footer p {
   object-fit: contain !important;
   object-position: center;
 }
+
+
+/* 편지 창: 닫혀 있을 때는 숨기기 */
+#letterDialog:not([open]) {
+  display: none !important;
+}
+
+/* 편지를 열었을 때만 표시 */
+#letterDialog[open] {
+  display: flex !important;
+}
