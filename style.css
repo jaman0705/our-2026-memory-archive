@@ -1777,3 +1777,196 @@ footer p {
   letter-spacing: -.075em !important;
   color: #ffffff !important;
 }
+
+
+/* ==========================================
+   OUR 2026 — FULLSCREEN LETTER GLASS
+========================================== */
+
+/* 편지 창 전체 화면 */
+#letterDialog {
+  position: fixed !important;
+  inset: 0 !important;
+
+  width: 100% !important;
+  max-width: none !important;
+
+  height: 100% !important;
+  height: 100dvh !important;
+
+  max-height: none !important;
+  margin: 0 !important;
+
+  padding:
+    max(env(safe-area-inset-top), 24px)
+    20px
+    max(env(safe-area-inset-bottom), 24px) !important;
+
+  display: flex;
+  flex-direction: column;
+
+  overflow: hidden !important;
+
+  border: 1px solid rgba(190, 215, 245, .22) !important;
+  border-radius: 0 !important;
+
+  color: #edf3fc !important;
+
+  background:
+    radial-gradient(
+      ellipse at 15% 0%,
+      rgba(115, 151, 195, .25),
+      transparent 48%
+    ),
+    radial-gradient(
+      ellipse at 100% 100%,
+      rgba(65, 100, 150, .20),
+      transparent 50%
+    ),
+    rgba(10, 22, 40, .96) !important;
+
+  backdrop-filter: blur(30px) saturate(150%) !important;
+  -webkit-backdrop-filter: blur(30px) saturate(150%) !important;
+
+  box-shadow: none !important;
+}
+
+/* 배경 블러 */
+#letterDialog::backdrop {
+  background: rgba(2, 7, 15, .76) !important;
+  backdrop-filter: blur(18px) !important;
+  -webkit-backdrop-filter: blur(18px) !important;
+}
+
+/* 편지 내부 영역 */
+#letterDialog form {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+
+  overflow: hidden;
+}
+
+/* 편지 제목 */
+#letterDialog #letterHeading {
+  color: #f1f5fc !important;
+  font-family: 'Noto Sans KR', sans-serif !important;
+  font-size: 25px !important;
+  font-weight: 500;
+  letter-spacing: -.04em;
+}
+
+/* 닫기 버튼 */
+#letterDialog .modal-close {
+  display: block !important;
+  align-self: flex-end;
+
+  width: 42px;
+  height: 42px;
+
+  flex: 0 0 auto;
+
+  border: 1px solid rgba(255,255,255,.18);
+  border-radius: 50%;
+
+  color: #edf4ff !important;
+  background: rgba(255,255,255,.09);
+
+  backdrop-filter: blur(15px);
+  -webkit-backdrop-filter: blur(15px);
+
+  font-size: 24px;
+}
+
+/* 편지 본문 */
+#letterDialog #letterBody {
+  flex: 1 1 auto;
+  width: 100%;
+  min-height: 0 !important;
+  max-height: none !important;
+
+  overflow-y: auto !important;
+  resize: none;
+
+  padding: 25px 20px !important;
+
+  color: #e6edf8 !important;
+
+  background: rgba(42, 65, 96, .48) !important;
+  background-image: none !important;
+
+  border: 1px solid rgba(198, 218, 246, .20) !important;
+  border-radius: 18px !important;
+
+  box-shadow:
+    inset 0 1px 2px rgba(255,255,255,.10),
+    0 8px 30px rgba(0,0,0,.15) !important;
+
+  backdrop-filter: blur(20px) !important;
+  -webkit-backdrop-filter: blur(20px) !important;
+
+  font-family: 'Noto Sans KR', sans-serif !important;
+  font-size: 14px !important;
+  line-height: 2 !important;
+  letter-spacing: .01em;
+
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* 읽기 전용 편지 */
+#letterDialog #letterBody:read-only {
+  color: #e6edf8 !important;
+  background: rgba(42, 65, 96, .48) !important;
+  background-image: none !important;
+}
+
+/* 관리자 입력창 */
+#letterDialog input {
+  background: rgba(35, 57, 86, .65) !important;
+  color: #fff !important;
+  border: 1px solid rgba(205, 225, 250, .22) !important;
+  border-radius: 10px;
+}
+
+/* 입력 안내 */
+#letterDialog input::placeholder {
+  color: #a8b9ce !important;
+}
+
+/* 저장 버튼 */
+#letterDialog .primary-button {
+  flex: 0 0 auto;
+  background: rgba(155, 185, 222, .9) !important;
+  color: #101c30 !important;
+  border-radius: 12px !important;
+}
+
+/* 안내 및 상태 글씨 */
+#letterDialog .hint,
+#letterDialog .status {
+  color: #b9cbe0 !important;
+}
+
+/* 작은 화면 */
+@media (max-width: 480px) {
+  #letterDialog {
+    padding:
+      max(env(safe-area-inset-top), 20px)
+      16px
+      max(env(safe-area-inset-bottom), 20px) !important;
+  }
+
+  #letterDialog form {
+    gap: 14px;
+  }
+
+  #letterDialog #letterBody {
+    padding: 21px 16px !important;
+    font-size: 14px !important;
+  }
+}
