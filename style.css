@@ -2016,3 +2016,47 @@ footer p {
 #letterDialog[open] {
   display: flex !important;
 }
+
+
+/* ==========================================
+   OUR 2026 — LETTER VIEW SIZE FIX
+========================================== */
+
+/* 편지 창 크기 */
+#letterDialog {
+  width: min(92vw, 560px) !important;
+  max-width: 560px !important;
+  max-height: calc(100dvh - 24px) !important;
+  overflow-y: auto !important;
+  box-sizing: border-box !important;
+}
+
+/* 편지 내용 표시 칸 */
+#letterDialog #letterBody {
+  display: block;
+  width: 100% !important;
+  min-height: 55dvh !important;
+  max-height: 65dvh !important;
+  box-sizing: border-box !important;
+  line-height: 1.9 !important;
+  padding: 20px !important;
+  overflow-y: auto !important;
+  resize: vertical;
+}
+
+/* 갤럭시 등 모바일 화면 */
+@media (max-width: 600px) {
+  #letterDialog {
+    width: calc(100vw - 20px) !important;
+    max-width: none !important;
+    max-height: calc(100dvh - 20px) !important;
+    margin: auto !important;
+  }
+
+  #letterDialog #letterBody {
+    min-height: 58dvh !important;
+    max-height: 68dvh !important;
+    padding: 18px !important;
+    font-size: 15px !important;
+  }
+}
